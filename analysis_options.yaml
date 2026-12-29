@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+formatter:
+  page_width: 120
+analyzer:
+  exclude:
+    - lib/i18n/*.g.dart
+    - build/**
+    - web/**
+linter:
+  rules:
+    public_member_api_docs: true
+    prefer_final_locals: true

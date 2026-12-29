@@ -1,0 +1,34 @@
+{
+  "name": "Polski",
+  "heading": "Tworzenie broszur PDF",
+  "description": "Przygotuj PDF do druku dwustronnego i sprawdź każdy arkusz przed złożeniem, bezpośrednio w przeglądarce.",
+  "title": "Druk broszury {target} na papierze {source}",
+  "labels(map)": {
+    "editor": "Otwórz Focale",
+    "privacy": "Pliki pozostają na Twoim urządzeniu",
+    "discover": "Poznaj Focale",
+    "licenses": "Licencje i kod źródłowy",
+    "language": "Język",
+    "drop": "Upuść tutaj pliki PDF",
+    "paste": "lub wklej PDF ze schowka",
+    "select": "Wybierz pliki PDF",
+    "example": "Wypróbuj przykład",
+    "limit": "20 plików PDF · 64 MiB · 1000 stron",
+    "loading": "Otwieranie pliku PDF…",
+    "error": "Nie udało się uruchomić aplikacji. Odśwież stronę.",
+    "javascript": "Włącz JavaScript, aby przygotować broszurę.",
+    "popular": "Formaty papieru i broszury",
+    "formats": "Jak wydrukować broszurę",
+    "details": "Drukuj w rzeczywistym rozmiarze, po jednej stronie PDF na każdej stronie arkusza. Wyłącz tryb broszury w drukarce.",
+    "back": "Wróć do Booklet"
+  },
+  "notices(map)": {
+    "summary": "Kod źródłowy Focale Booklet jest dostępny na GitHubie.",
+    "license": "Przeczytaj licencję",
+    "components": "Wspólne składniki",
+    "shared": "Kod Dart współdzielony z Focale",
+    "theme": "Motyw witryny",
+    "dependencies": "Pakiety Flutter i Dart",
+    "fonts": "Czcionki"
+  }
+}

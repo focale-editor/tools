@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="[[lang]]" data-paper="[[paper]]">
+<head>
+  <meta charset="utf-8">
+  <base href="[[base]]">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1421">
+  <title>[[heading]] · Focale Booklet</title>
+  <meta name="description" content="[[description]]">
+  [[#alternates]]
+  <link rel="alternate" hreflang="[[language]]" href="[[site_origin]][[path]]">
+  [[/alternates]]
+  <link rel="alternate" hreflang="x-default" href="[[site_origin]][[default_path]]">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="brand/theme.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="booklet.css">
+  <script defer src="language.js"></script>
+  [[^notice]]<script defer src="start.js"></script><script defer src="booklet.js"></script>[[/notice]]
+  [[#notice]]<link rel="stylesheet" href="notices.css">[[/notice]]
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="[[home]]">
+        <span class="focale-logo focale-logo-animated" aria-hidden="true">
+          <img class="focale-logo-ring" src="brand/aperture.svg" alt="">
+          <img class="focale-logo-letter" src="brand/f.svg" alt="">
+        </span>
+        Focale <span>Booklet</span>
+      </a>
+      [[^notice]]<a class="format-link" href="[[url]]#formats">[[formats]]</a>[[/notice]]
+      [[#notice]]<a class="format-link" href="[[home]]">[[back]]</a>[[/notice]]
+      <details class="locale">
+        <summary aria-label="[[language]] · [[name]]">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+          <span>[[name]]</span><b>[[short]]</b>
+          <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="languages">
+          [[#alternates]]
+          <a href="[[path]]" lang="[[language]]" hreflang="[[language]]" [[#current]]aria-current="page"[[/current]]>
+            [[name]]
+            [[#current]]<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>[[/current]]
+          </a>
+          [[/alternates]]
+        </div>
+      </details>
+      <a href="[[editor_origin]]/" class="open" target="_blank" rel="noopener">[[editor]]
+        <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="wrap">
+        <h1>[[heading]]</h1>
+        <p>[[description]]</p>
+        [[#notice]]
+        <div class="source-actions">
+          <a class="primary-action" href="[[repository]]">
+            GitHub
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+          </a>
+          <a href="[[repository_files]]/LICENSE" rel="license">[[license]] <span aria-hidden="true">↗</span></a>
+        </div>
+        [[/notice]]
+      </div>
+    </section>
+    <div class="wrap">
+      [[#notice]][[>notices]][[/notice]]
+      [[^notice]]
+      <section id="workspace" aria-label="[[heading]]">
+        <div id="empty">
+          <div class="drop">
+            <img class="art" src="files.svg" width="172" height="96" alt="">
+            <h2>[[drop]]</h2>
+            <p>[[paste]]</p>
+            <button type="button" class="primary-action" id="pick">
+              <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+              [[select]]
+            </button>
+            <button type="button" class="example" id="example">[[example]]</button>
+          </div>
+          <div class="status">
+            <span><svg viewBox="0 0 24 24"><path d="M12 22c5-2 8-5 8-11V5l-8-3-8 3v6c0 6 3 9 8 11ZM9 12l2 2 4-5"/></svg>[[privacy]]</span>
+            <span>[[limit]]</span>
+          </div>
+        </div>
+        <input hidden type="file" id="input" multiple accept=".pdf,application/pdf">
+        <div id="host" class="waiting"></div>
+        <div id="loading" role="status" hidden data-error="[[error]]">[[loading]]</div>
+        <noscript>[[javascript]]</noscript>
+      </section>
+      <section class="shortcuts">
+        <h2>[[popular]]</h2>
+        <div class="routes">
+          [[#routes]]
+          <a href="[[path]]">[[source]] <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg> [[target]]</a>
+          [[/routes]]
+        </div>
+      </section>
+      <details id="formats">
+        <summary>[[formats]]<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>[[details]]</p>
+        <p><strong>[[two]] · [[auto]]</strong> [[autoHelp]]</p>
+        <p><strong>[[four]]</strong> [[longEdge]] [[cut4]]</p>
+        <p><strong>[[eight]]</strong> [[autoHelp]] [[cut8]]</p>
+        <p><strong>[[zine]]</strong> [[cutZine]]</p>
+        <p><strong>[[manual]]</strong> [[manualHelp]]</p>
+      </details>
+      [[/notice]]
+      <footer>
+        <a href="[[website]]">[[discover]]</a>
+        [[^notice]]<a href="[[home]]notices/">[[licenses]]</a>[[/notice]]
+        [[#notice]]<a href="[[home]]">[[back]]</a>[[/notice]]
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

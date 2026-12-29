@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Optical centering balances the upright stem with the two right arms. -->
+  <!-- Soft corners match the UI; angled terminals echo the aperture blades. -->
+  <path d="M82 32 Q82 22 92 22 H272 Q282 22 278 32 L265 65 Q263 72 255 72 H142 V136 H233 Q243 136 239 146 L227 177 Q225 184 217 184 H142 V270 Q142 280 132 280 H92 Q82 280 82 270 Z" fill="#EDF0F4" />
+</svg>

@@ -1,0 +1,36 @@
+.example {
+  min-height: 44px;
+  margin: 0.4rem 0 -0.75rem;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 0.88rem;
+  background: transparent;
+  border: none;
+  color: var(--color-accent-bright);
+}
+.example:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#host {
+  height: 39rem;
+}
+#workspace:has(#empty[hidden]) + .shortcuts {
+  display: none;
+}
+#workspace:has(#empty[hidden]) ~ #formats {
+  margin-top: 2rem;
+}
+@media (max-width: 850px) {
+  .routes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #host {
+    height: clamp(60rem, 49rem + 60vw, 69rem);
+  }
+}
+@media (max-width: 490px) {
+  .routes {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "English",
+  "heading": "PDF booklet maker",
+  "description": "Arrange your PDF for double-sided printing, preview each sheet and fold it into a booklet. Everything runs in your browser.",
+  "title": "Print a {target} booklet on {source} paper",
+  "labels(map)": {
+    "editor": "Open Focale",
+    "privacy": "Your files stay on your device",
+    "discover": "Discover Focale",
+    "licenses": "Licenses and sources",
+    "language": "Language",
+    "drop": "Drop your PDFs here",
+    "paste": "or paste a PDF from the clipboard",
+    "select": "Choose PDFs",
+    "example": "Try an example",
+    "limit": "20 PDFs · 64 MiB · 1,000 pages",
+    "loading": "Opening your PDF…",
+    "error": "Could not start. Reload the page to try again.",
+    "javascript": "Enable JavaScript to prepare your booklet.",
+    "popular": "Paper and folded sizes",
+    "formats": "How to print your booklet",
+    "details": "Print at actual size, one PDF page per side. Turn off booklet mode in the printer settings.",
+    "back": "Back to Booklet"
+  },
+  "notices(map)": {
+    "summary": "The source code for Focale Booklet is available on GitHub.",
+    "license": "Read the license",
+    "components": "Shared components",
+    "shared": "Dart code shared with Focale",
+    "theme": "Website theme",
+    "dependencies": "Flutter and Dart packages",
+    "fonts": "Fonts"
+  }
+}

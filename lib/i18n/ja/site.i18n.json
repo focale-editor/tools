@@ -1,0 +1,34 @@
+{
+  "name": "日本語",
+  "heading": "PDF 小冊子メーカー",
+  "description": "ブラウザーで PDF を両面印刷用に並べ替え、折る前に各用紙の仕上がりを確認できます。",
+  "title": "{source} 用紙に {target} の小冊子を印刷",
+  "labels(map)": {
+    "editor": "Focale を開く",
+    "privacy": "ファイルはお使いの端末内で処理されます",
+    "discover": "Focale について",
+    "licenses": "ライセンスとソースコード",
+    "language": "言語",
+    "drop": "ここに PDF をドロップ",
+    "paste": "またはクリップボードから PDF を貼り付け",
+    "select": "PDF を選択",
+    "example": "サンプルで試す",
+    "limit": "20 件 · 64 MiB · 1,000 ページ",
+    "loading": "PDF を開いています…",
+    "error": "起動できません。ページを再読み込みしてください。",
+    "javascript": "小冊子を作成するには JavaScript を有効にしてください。",
+    "popular": "用紙と仕上がりのサイズ",
+    "formats": "小冊子の印刷方法",
+    "details": "プリンターの小冊子モードをオフにし、用紙の片面に PDF を 1 ページずつ実際のサイズで印刷します。",
+    "back": "Booklet に戻る"
+  },
+  "notices(map)": {
+    "summary": "Focale Booklet のソースコードは GitHub で公開しています。",
+    "license": "ライセンスを読む",
+    "components": "共有コンポーネント",
+    "shared": "Focale と共有する Dart コード",
+    "theme": "サイトのテーマ",
+    "dependencies": "Flutter と Dart のパッケージ",
+    "fonts": "フォント"
+  }
+}

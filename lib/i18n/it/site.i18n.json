@@ -1,0 +1,34 @@
+{
+  "name": "Italiano",
+  "heading": "Creazione di libretti PDF",
+  "description": "Prepari il PDF per la stampa fronte-retro e controlli ogni foglio prima della piegatura, direttamente nel browser.",
+  "title": "Stampare un libretto {target} su carta {source}",
+  "labels(map)": {
+    "editor": "Apri Focale",
+    "privacy": "I file rimangono sul dispositivo",
+    "discover": "Scopri Focale",
+    "licenses": "Licenze e codice sorgente",
+    "language": "Lingua",
+    "drop": "Trascini qui i PDF",
+    "paste": "oppure incolli un PDF dagli appunti",
+    "select": "Scegli PDF",
+    "example": "Prova un esempio",
+    "limit": "20 PDF · 64 MiB · 1.000 pagine",
+    "loading": "Apertura del PDF…",
+    "error": "Avvio non riuscito. Ricarichi la pagina.",
+    "javascript": "Attivi JavaScript per preparare il libretto.",
+    "popular": "Formati della carta e del libretto",
+    "formats": "Come stampare il libretto",
+    "details": "Stampi in dimensioni reali, una pagina PDF per facciata. Disattivi la modalità libretto della stampante.",
+    "back": "Torna a Booklet"
+  },
+  "notices(map)": {
+    "summary": "Il codice sorgente di Focale Booklet è disponibile su GitHub.",
+    "license": "Leggi la licenza",
+    "components": "Componenti condivisi",
+    "shared": "Codice Dart condiviso con Focale",
+    "theme": "Tema del sito",
+    "dependencies": "Pacchetti Flutter e Dart",
+    "fonts": "Caratteri"
+  }
+}

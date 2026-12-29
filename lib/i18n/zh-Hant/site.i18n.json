@@ -1,0 +1,34 @@
+{
+  "name": "繁體中文",
+  "heading": "PDF 小冊子製作工具",
+  "description": "直接在瀏覽器中為雙面列印重新排列 PDF 頁面，摺疊前可預覽每張紙的正反面。",
+  "title": "用 {source} 紙張列印 {target} 小冊子",
+  "labels(map)": {
+    "editor": "開啟 Focale",
+    "privacy": "檔案會留在你的裝置上",
+    "discover": "認識 Focale",
+    "licenses": "授權條款與原始碼",
+    "language": "語言",
+    "drop": "將 PDF 拖放到這裡",
+    "paste": "或從剪貼簿貼上 PDF",
+    "select": "選擇 PDF",
+    "example": "試用範例檔案",
+    "limit": "20 個檔案 · 64 MiB · 1,000 頁",
+    "loading": "正在開啟 PDF…",
+    "error": "無法啟動，請重新載入頁面。",
+    "javascript": "請啟用 JavaScript 以製作小冊子。",
+    "popular": "紙張和成品尺寸",
+    "formats": "如何列印小冊子",
+    "details": "關閉印表機的小冊子模式，以實際大小列印，每面一頁 PDF。",
+    "back": "返回 Booklet"
+  },
+  "notices(map)": {
+    "summary": "可在 GitHub 上查看 Focale Booklet 的原始碼。",
+    "license": "閱讀授權條款",
+    "components": "共用元件",
+    "shared": "與 Focale 共用的 Dart 程式碼",
+    "theme": "網站佈景主題",
+    "dependencies": "Flutter 和 Dart 套件",
+    "fonts": "字型"
+  }
+}
