@@ -65,6 +65,9 @@ dart --disable-dart-dev tool/pages.dart https://web.focale-editor.app https://co
 
 ## Deployment
 
+The workflow uses the latest stable Flutter. If `pub get --enforce-lockfile` fails after
+a Flutter release, upgrade Flutter, run `flutter pub get` and commit `pubspec.lock`.
+
 The [workflow](.github/workflows/deploy.yml) checks pull requests and publishes `main`
 to GitHub Pages. Select **Settings → Pages → Source → GitHub Actions** in the
 repository, and run the workflow again after a domain change.

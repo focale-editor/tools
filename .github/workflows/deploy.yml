@@ -25,10 +25,15 @@ jobs:
         with:
           python-version: '3.13'
       - uses: subosito/flutter-action@v2
+        id: flutter
         with:
           channel: stable
-          flutter-version: '3.50.4'
           cache: true
+      - name: Cache the native codecs compiled for the tests
+        uses: actions/cache@v6
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-codecs-${{ runner.os }}-${{ runner.arch }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('pubspec.lock') }}
       - name: Determine the published base path
         id: pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
