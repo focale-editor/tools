@@ -13,7 +13,7 @@
   "photoshop": "Será usada a imagem mesclada salva no arquivo do Photoshop.",
   "convert": "Converter",
   "converting": "Convertendo…",
-  "stop": "Parar após este arquivo",
+  "cancel": "Cancelar",
   "save": "Baixar",
   "archive": "Baixar ZIP",
   "unsupported": "Formato desconhecido, arquivo danificado ou imagem grande demais.",

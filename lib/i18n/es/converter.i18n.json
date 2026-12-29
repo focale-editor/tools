@@ -13,7 +13,7 @@
   "photoshop": "Se usará la imagen combinada guardada en el archivo de Photoshop.",
   "convert": "Convertir",
   "converting": "Convirtiendo…",
-  "stop": "Detener tras este archivo",
+  "cancel": "Cancelar",
   "save": "Descargar",
   "archive": "Descargar ZIP",
   "unsupported": "Formato desconocido, archivo dañado o imagen demasiado grande.",

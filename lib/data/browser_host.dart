@@ -7,6 +7,7 @@ import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
+import 'package:focale_convert/data/codec_worker.dart';
 import 'package:focale_convert/data/editor_handoff.dart';
 import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat;
 import 'package:web/web.dart' as web;
@@ -25,6 +26,9 @@ external void _choose();
 
 /// Interoperates with the browser while keeping the files out of the DOM.
 final class BrowserHost implements ConversionHost, PreviewHost {
+  /// Completes with an error when the current conversion is cancelled.
+  Completer<Never>? _cancellation;
+
   /// Attaches one listener for the lifetime of the embedded application.
   void listen(void Function(List<SourceFile>) receive) {
     _attach(
@@ -65,19 +69,40 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   ])).bytes;
 
   @override
-  Future<Product> convert(SourceFile source, Settings settings) async {
+  void cancel() {
+    final Completer<Never>? cancellation = _cancellation;
+    if (cancellation == null || cancellation.isCompleted) return;
+    cancellation.completeError(StateError('Cancelled'));
+    interruptCodecs();
+  }
+
+  @override
+  Future<Product> convert(SourceFile source, Settings settings) {
+    final Completer<Never> cancellation = _cancellation = Completer();
+    return Future.any([_convert(source, settings, cancellation), cancellation.future]);
+  }
+
+  /// Converts one file, starting no further step once cancelled.
+  Future<Product> _convert(SourceFile source, Settings settings, Completer<Never> cancellation) async {
+    void check() {
+      if (cancellation.isCompleted) throw StateError('Cancelled');
+    }
+
     final Uint8List bytes = await source.read();
+    check();
     checkBytes(bytes);
     final OutputFormat output = settings.format;
     final bool compress = output == OutputFormat.svgz;
     if (output.vector && !isPhotoshop(bytes) && rasterFormat(bytes) == null) {
-      return _work(['svg', bytes, compress]);
+      return _work(['svg', bytes, compress], cancellation);
     }
-    final Image image = await _decode(bytes);
+    final Image image = await _decode(bytes, cancellation);
+    check();
     if (output.vector) {
-      return _work(['trace', image.bytes, image.width, image.height, settings.threshold, compress]);
+      return _work(['trace', image.bytes, image.width, image.height, settings.threshold, compress], cancellation);
     }
-    await initializeCodecs();
+    await prepareCodecs();
+    check();
     final Uint8List encoded = await encodeRaster(image, format: output, quality: settings.quality);
     return (bytes: encoded, width: image.width, height: image.height);
   }
@@ -89,18 +114,18 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   }
 
   /// Detects the payload by signature for both the preview and conversion.
-  Future<Image> _decode(Uint8List bytes) async {
+  Future<Image> _decode(Uint8List bytes, [Completer<Never>? cancellation]) async {
     checkBytes(bytes);
     final ImageFormat? format = rasterFormat(bytes);
     if (isPhotoshop(bytes) || format == ImageFormat.gif || format == ImageFormat.bmp || format == ImageFormat.tga) {
-      final Product result = await _work(['decode', bytes]);
+      final Product result = await _work(['decode', bytes], cancellation);
       return Image.fromRgba(width: result.width, height: result.height, bytes: result.bytes, copy: false);
     }
     if (format == null) {
-      final Product svg = await _work(['svg', bytes, false]);
+      final Product svg = await _work(['size', bytes], cancellation);
       return _render(svg.bytes);
     }
-    await initializeCodecs();
+    await prepareCodecs();
     return decodeRaster(bytes, format);
   }
 
@@ -114,7 +139,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
       final int width = image.naturalWidth;
       final int height = image.naturalHeight;
       if (width <= 0 || height <= 0 || width * height > maxPixels || width > 16384 || height > 16384) {
-        throw Problem.limit;
+        throw Problem.unsupported;
       }
       final web.HTMLCanvasElement canvas = web.HTMLCanvasElement()
         ..width = width
@@ -129,7 +154,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   }
 
   /// Bounds both the lifetime and memory retained by a portable codec job.
-  Future<Product> _work(List<Object> request) async {
+  Future<Product> _work(List<Object> request, [Completer<Never>? cancellation]) async {
     final web.Worker worker = web.Worker('convert_worker.js'.toJS);
     final Completer<Product> result = Completer();
     try {
@@ -150,7 +175,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
         if (!result.isCompleted) result.completeError(Problem.unsupported);
       }).toJS;
       worker.postMessage(request.jsify());
-      return await result.future.timeout(const Duration(minutes: 1));
+      return await Future.any([result.future, ?cancellation?.future]).timeout(const Duration(minutes: 1));
     } finally {
       worker.terminate();
     }

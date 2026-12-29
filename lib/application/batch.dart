@@ -63,18 +63,22 @@ abstract interface class PreviewHost {
 }
 
 /// A settings change can reuse the original preview until new bytes are ready.
+/// Failures are final because decoding the same bytes again cannot succeed.
 final previewProvider = FutureProvider.autoDispose.family<Uint8List?, (SourceFile, Product?)>((ref, request) async {
   final ConversionHost host = ref.watch(hostProvider);
   if (host is! PreviewHost) return null;
   final (SourceFile source, Product? product) = request;
   if ((product?.bytes.length ?? source.size) > 8 * 1024 * 1024) return null;
   return (host as PreviewHost).preview(source, product);
-});
+}, retry: (_, _) => null);
 
 /// Host operations separated from the queue for headless tests.
 abstract interface class ConversionHost {
   /// Converts one input into a flat picture or a vector document.
   Future<Product> convert(SourceFile source, Settings settings);
+
+  /// Aborts the current conversion, whose future must then fail promptly.
+  void cancel();
 
   /// Opens the system picker.
   void choose();
@@ -109,14 +113,11 @@ final class Batch {
   /// Index being processed, or the file count while packing.
   final int? working;
 
-  /// Whether to finish after the current file.
-  final bool stopping;
-
   /// Optional problem affecting the whole batch.
   final Problem? warning;
 
   /// Captures a queue revision.
-  const Batch({required this.settings, this.files = const [], this.working, this.stopping = false, this.warning});
+  const Batch({required this.settings, this.files = const [], this.working, this.warning});
 
   /// Only completed items are offered for download.
   List<Entry> get results => files.where((file) => file.product != null).toList();
@@ -153,19 +154,27 @@ List<Entry> _queue(Iterable<SourceFile> files, OutputFormat format, {List<Entry>
 
 /// Owns the serial queue and prevents stale outputs after any settings change.
 final class BatchController extends Notifier<Batch> {
+  /// Whether the user interrupted the current run.
+  bool _cancelled = false;
+
   @override
   Batch build() => Batch(settings: (format: ref.watch(defaultFormatProvider), quality: 85, threshold: 128));
 
   /// Adds sources without reading their content. Rejects oversized batches visibly.
+  ///
+  /// Files added during a run join the end of that run.
   void add(List<SourceFile> files) {
-    if (state.working != null || files.isEmpty) return;
+    if (files.isEmpty) return;
     final int count = state.files.length + files.length;
+    final bool packing = state.working == state.files.length;
+    final List<Entry> next = [
+      ...state.files,
+      ..._queue(files.take(20 - state.files.length), state.settings.format, existing: state.files),
+    ];
     state = Batch(
       settings: state.settings,
-      files: [
-        ...state.files,
-        ..._queue(files.take(20 - state.files.length), state.settings.format, existing: state.files),
-      ],
+      files: next,
+      working: packing ? next.length : state.working,
       warning: count > 20 ? Problem.limit : null,
     );
     ref.read(hostProvider).display(true);
@@ -192,11 +201,14 @@ final class BatchController extends Notifier<Batch> {
     state = Batch(settings: next, files: _queue(state.files.map((entry) => entry.source), next.format));
   }
 
-  /// Stops before the next file without losing previous results.
-  void stop() {
-    if (state.working != null) {
-      state = Batch(settings: state.settings, files: state.files, working: state.working, stopping: true);
-    }
+  /// Aborts the current file without losing previous results.
+  ///
+  /// The file stays in the queue, ready for another run.
+  void cancel() {
+    final int? working = state.working;
+    if (working == null || working == state.files.length || _cancelled) return;
+    _cancelled = true;
+    ref.read(hostProvider).cancel();
   }
 
   /// Runs one conversion at a time and isolates failures to the affected item.
@@ -204,14 +216,16 @@ final class BatchController extends Notifier<Batch> {
     if (state.working != null) return;
     final ConversionHost host = ref.read(hostProvider);
     final Settings settings = state.settings;
-    final List<Entry> files = state.files.toList();
     int total = state.results.fold(0, (sum, item) => sum + item.product!.bytes.length);
-    for (int i = 0; i < files.length; i++) {
-      final Entry entry = files[i];
+    Problem? warning;
+    _cancelled = false;
+    // Read the current list on each turn because files can be added meanwhile.
+    for (int i = 0; i < state.files.length; i++) {
+      final Entry entry = state.files[i];
       if (entry.product != null) {
         continue;
       }
-      state = Batch(settings: settings, files: List.unmodifiable(files), working: i);
+      state = Batch(settings: settings, files: state.files, working: i, warning: warning);
       Problem? problem;
       Product? product;
       try {
@@ -221,16 +235,23 @@ final class BatchController extends Notifier<Batch> {
         total += result.bytes.length;
         product = result;
       } on Problem catch (issue) {
-        problem = issue;
+        if (!_cancelled) problem = issue;
       } on Object catch (error) {
-        log('Could not convert file (${error.runtimeType}).', name: 'convert');
-        problem = Problem.unsupported;
+        if (!_cancelled) {
+          log('Could not convert file (${error.runtimeType}).', name: 'convert');
+          problem = Problem.unsupported;
+        }
       }
       if (!ref.mounted) return;
+      warning = state.warning;
+      final List<Entry> files = state.files.toList();
       files[i] = (source: entry.source, name: entry.name, product: product, problem: problem);
-      if (state.stopping) break;
+      state = Batch(settings: settings, files: files, working: i, warning: warning);
+      if (_cancelled) break;
     }
-    state = Batch(settings: settings, files: List.unmodifiable(files));
+    state = Batch(settings: settings, files: state.files, warning: warning);
+    // The preview shares the codec worker and may have been interrupted too.
+    if (_cancelled) ref.invalidate(previewProvider);
   }
 
   /// Sends only a file chosen for editing, after an explicit button press.
@@ -264,9 +285,9 @@ final class BatchController extends Notifier<Batch> {
       final Uint8List bytes = await host.archive(results);
       if (!ref.mounted) return;
       host.download('Focale Convert.zip', bytes);
-      state = before;
+      state = Batch(settings: before.settings, files: state.files, warning: state.warning);
     } on Object {
-      if (ref.mounted) state = Batch(settings: before.settings, files: before.files, warning: Problem.archive);
+      if (ref.mounted) state = Batch(settings: before.settings, files: state.files, warning: Problem.archive);
     }
   }
 }

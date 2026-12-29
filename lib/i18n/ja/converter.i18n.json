@@ -13,7 +13,7 @@
   "photoshop": "Photoshop ファイルに保存された統合画像を使用します。",
   "convert": "変換",
   "converting": "変換中…",
-  "stop": "このファイルの後で停止",
+  "cancel": "キャンセル",
   "save": "ダウンロード",
   "archive": "ZIP をダウンロード",
   "unsupported": "未対応の形式、破損したファイル、または大きすぎる画像です。",

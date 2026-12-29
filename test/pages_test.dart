@@ -10,7 +10,10 @@ import 'package:test/test.dart';
 import '../tool/pages.dart';
 
 void main() {
-  final Map<String, String> pages = renderPages(editorOrigin: 'https://editor.example');
+  final Map<String, String> pages = renderPages(
+    editorOrigin: 'https://editor.example',
+    siteOrigin: 'https://convert.example',
+  );
 
   test('every Slang locale has a home and matching links to the same conversion', () {
     final Set<String> slugs = {'', 'notices', ...AppLocaleUtils.instance.baseLocale.translations.site.guides.keys};
@@ -30,7 +33,7 @@ void main() {
           final String otherRoot = other == AppLocaleUtils.instance.baseLocale ? '/' : '/${other.languageTag}/';
           final String alternate = slug.isEmpty ? otherRoot : '$otherRoot$slug/';
           final String language = '[hreflang="${other.languageTag}"]';
-          expect(document.querySelector('link$language')!.attributes['href'], alternate);
+          expect(document.querySelector('link$language')!.attributes['href'], 'https://convert.example$alternate');
           if (other != locale) expect(document.querySelector('a$language')!.attributes['href'], alternate);
         }
         if (slug == 'notices') {
@@ -46,6 +49,7 @@ void main() {
             'web/notices/inter.txt',
             'web/notices/space-grotesk.txt',
             'web/notices/noto-cjk.txt',
+            'web/notices/noto-sans.txt',
           ]) {
             expect(document.querySelector('a[href="$files/$path"]'), isNotNull);
             expect(File(path).existsSync(), isTrue);
@@ -74,10 +78,18 @@ void main() {
   });
 
   test('a GitHub project path prefixes internal URLs only', () {
-    final Map<String, String> site = renderPages(editorOrigin: 'https://editor.example', basePath: '/convert');
+    final Map<String, String> site = renderPages(
+      editorOrigin: 'https://editor.example',
+      siteOrigin: 'https://convert.example',
+      basePath: '/convert',
+    );
     final Document document = parse(site['/fr/notices/']!);
     expect(document.querySelector('base')!.attributes['href'], '/convert/');
     expect(document.querySelector('.brand')!.attributes['href'], '/convert/fr/');
+    expect(
+      document.querySelector('link[hreflang="x-default"]')!.attributes['href'],
+      'https://convert.example/convert/notices/',
+    );
     expect(document.querySelector('a[hreflang="zh-Hant"]')!.attributes['href'], '/convert/zh-Hant/notices/');
     expect(document.querySelector('footer a')!.attributes['href'], 'https://focale-editor.app/fr/');
     expect(document.querySelector('.open')!.attributes['href'], 'https://editor.example/');

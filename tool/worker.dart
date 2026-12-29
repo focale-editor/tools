@@ -35,6 +35,8 @@ void main() {
   switch (args.first) {
     case 'svg':
       return (transcodeSvg(source, compressed: args[2] as bool), 0, 0);
+    case 'size':
+      return (sizeSvg(source), 0, 0);
     case 'trace':
       final Image image = Image.fromRgba(bytes: source, width: args[2] as int, height: args[3] as int, copy: false);
       return (tracePicture(image, threshold: args[4] as int, compressed: args[5] as bool), image.width, image.height);

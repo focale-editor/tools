@@ -21,16 +21,18 @@
     if (event.relatedTarget && !menu.contains(event.relatedTarget)) close();
   });
   for (const link of links) {
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-        return;
+    // New tabs, including middle clicks, must also honour the explicit choice.
+    const choose = (event) => {
+      if (event.button > 1) return;
       try {
         localStorage.setItem(preference, link.hreflang);
       } catch {
         // With storage disabled the explicit English choice must still work.
         if (link.href === root.href) link.search = "?lang=en";
       }
-    });
+    };
+    link.addEventListener("click", choose);
+    link.addEventListener("auxclick", choose);
   }
 
   if (

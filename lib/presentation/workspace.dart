@@ -89,7 +89,7 @@ class _Queue extends ConsumerWidget {
         children: [
           LayoutBuilder(
             builder: (context, bounds) {
-              final VoidCallback? add = busy ? null : ref.read(hostProvider).choose;
+              final VoidCallback add = ref.read(hostProvider).choose;
               return Row(
                 children: [
                   Expanded(
@@ -401,12 +401,12 @@ class _Action extends ConsumerWidget {
     final int count = batch.results.length;
     final bool pending = batch.files.any((e) => e.product == null && e.problem == null);
     if (batch.working case final int index) {
-      final bool canStop = index < batch.files.length - 1 && !batch.stopping;
+      final bool packing = index == batch.files.length;
       return Semantics(
         liveRegion: true,
         child: FButton(
-          onPress: canStop ? controller.stop : null,
-          child: ButtonLabel(canStop ? t.converter.stop : t.converter.converting),
+          onPress: packing ? null : controller.cancel,
+          child: ButtonLabel(packing ? t.converter.converting : t.converter.cancel),
         ),
       );
     }

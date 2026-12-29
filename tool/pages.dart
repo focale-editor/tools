@@ -22,7 +22,9 @@ Guide parseGuide(String slug) {
 String _home(AppLocale locale) => locale == AppLocaleUtils.instance.baseLocale ? '/' : '/${locale.languageTag}/';
 
 /// Renders the landing pages, conversions and notices from one localized shell.
-Map<String, String> renderPages({required String editorOrigin, String basePath = ''}) {
+///
+/// Search engines require the absolute [siteOrigin] in alternate language links.
+Map<String, String> renderPages({required String editorOrigin, required String siteOrigin, String basePath = ''}) {
   if (basePath.isNotEmpty && !RegExp(r'^/[a-zA-Z0-9._-]+$').hasMatch(basePath)) {
     throw FormatException('Expected an empty Pages path or /repository', basePath);
   }
@@ -69,6 +71,8 @@ Map<String, String> renderPages({required String editorOrigin, String basePath =
               'path': '$basePath${_home(alternate)}$suffix',
             },
         ],
+        'site_origin': siteOrigin,
+        'default_path': '$basePath/$suffix',
         'home': '$basePath$home',
         'website': 'https://focale-editor.app$home',
         'url': '$basePath$path',
@@ -108,7 +112,8 @@ Map<String, String> renderPages({required String editorOrigin, String basePath =
 void main(List<String> arguments) {
   final Map<String, String> pages = renderPages(
     editorOrigin: arguments.first,
-    basePath: arguments.length == 1 ? '' : arguments[1],
+    siteOrigin: arguments[1],
+    basePath: arguments.length == 2 ? '' : arguments[2],
   );
   for (final MapEntry<String, String> page in pages.entries) {
     final File target = File('build/web${page.key}index.html');

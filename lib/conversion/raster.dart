@@ -44,6 +44,21 @@ Future<img.Image> decodeRaster(Uint8List bytes, img.ImageFormat format) async {
 /// Prepares the bundled codecs on this platform. Call only when needed.
 Future<void> initializeCodecs() => img.ImcodecNative.initialize();
 
+/// Composites straight-alpha pixels on white, since the JPEG encoder drops alpha.
+img.Image _onWhite(img.Image image) {
+  final Uint8List source = image.bytes;
+  final Uint8List target = Uint8List(source.length);
+  for (int i = 0; i < source.length; i += 4) {
+    final int alpha = source[i + 3];
+    final int white = (255 - alpha) * 255 + 127;
+    target[i] = (source[i] * alpha + white) ~/ 255;
+    target[i + 1] = (source[i + 1] * alpha + white) ~/ 255;
+    target[i + 2] = (source[i + 2] * alpha + white) ~/ 255;
+    target[i + 3] = 255;
+  }
+  return img.Image.fromRgba(width: image.width, height: image.height, bytes: target, copy: false);
+}
+
 /// Encodes one flat picture off the UI thread, without carrying its metadata.
 Future<Uint8List> encodeRaster(img.Image image, {required OutputFormat format, int quality = 85}) async {
   RangeError.checkValueInInterval(quality, 1, 100, 'quality');
@@ -54,7 +69,7 @@ Future<Uint8List> encodeRaster(img.Image image, {required OutputFormat format, i
     ).createRequest(image, const img.PngEncodeOptions()),
     .jpg => const img.NativeJpegEncoder(
       maxOutputBytes: maxOutputBytes,
-    ).createRequest(image, img.JpegEncodeOptions(quality: quality)),
+    ).createRequest(_onWhite(image), img.JpegEncodeOptions(quality: quality)),
     .webp => const img.NativeWebPEncoder(
       maxOutputBytes: maxOutputBytes,
     ).createRequest(image, img.WebPEncodeOptions(quality: quality)),

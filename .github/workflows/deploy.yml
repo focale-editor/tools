@@ -36,7 +36,8 @@ jobs:
       - name: Build Flutter, localized pages and licenses
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: python3 tool/build.py --base-path "$BASE_PATH"
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: python3 tool/build.py --base-path "$BASE_PATH" ${SITE_ORIGIN:+--site-origin "$SITE_ORIGIN"}
       - name: Check formatting and analysis
         run: |
           dart format --output=none --set-exit-if-changed lib test tool
@@ -47,6 +48,21 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: python3 tool/check_site.py --base-path "$BASE_PATH"
+      - name: Test conversions in a browser
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps --only-shell chromium
+          site=$(mktemp -d)
+          if [[ -n "$BASE_PATH" ]]; then
+            ln -s "$PWD/build/web" "$site$BASE_PATH"
+          else
+            site=build/web
+          fi
+          python3 -m http.server 8768 --bind 127.0.0.1 --directory "$site" 2> /dev/null &
+          curl --silent --fail --output /dev/null --retry 10 --retry-connrefused "http://127.0.0.1:8768$BASE_PATH/"
+          CONVERT_ORIGIN="http://127.0.0.1:8768$BASE_PATH" node tool/browser_test.cjs
       - name: Upload the Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

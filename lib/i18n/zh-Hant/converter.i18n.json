@@ -13,7 +13,7 @@
   "photoshop": "將使用 Photoshop 檔案中儲存的合併影像。",
   "convert": "轉換",
   "converting": "正在轉換…",
-  "stop": "完成目前檔案後停止",
+  "cancel": "取消",
   "save": "下載",
   "archive": "下載 ZIP",
   "unsupported": "未知的格式、檔案損毀或圖片過大。",

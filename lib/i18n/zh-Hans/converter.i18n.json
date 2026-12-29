@@ -13,7 +13,7 @@
   "photoshop": "将使用 Photoshop 文件中保存的合并图像。",
   "convert": "转换",
   "converting": "正在转换…",
-  "stop": "完成当前文件后停止",
+  "cancel": "取消",
   "save": "下载",
   "archive": "下载 ZIP",
   "unsupported": "格式未知、文件损坏或图片过大。",

@@ -13,7 +13,7 @@
   "photoshop": "Verwendet wird das in der Photoshop-Datei gespeicherte Gesamtbild.",
   "convert": "Umwandeln",
   "converting": "Wird umgewandelt…",
-  "stop": "Nach dieser Datei stoppen",
+  "cancel": "Abbrechen",
   "save": "Herunterladen",
   "archive": "ZIP herunterladen",
   "unsupported": "Unbekanntes Format, beschädigte Datei oder zu großes Bild.",

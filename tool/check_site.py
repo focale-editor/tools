@@ -69,6 +69,8 @@ def check(base: str):
     ):
         if (OUT / asset).stat().st_size == 0:
             raise ValueError(f"Empty asset: {asset}")
+    if not any((OUT / "assets/fonts/fallback").rglob("*.woff2")):
+        raise ValueError("Missing fallback fonts")
     print(f"Verified {len(pages)} pages, local links and runtime assets.")
 
 

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:focale_convert/shared/pixel_outline.dart';
@@ -56,6 +57,31 @@ const SvgLimits _limits = SvgLimits(maxBytes: 8 * 1024 * 1024, maxNodes: 100000,
 Uint8List transcodeSvg(Uint8List source, {required bool compressed}) {
   final SvgCodec codec = SvgCodec(compressed: compressed, limits: _limits);
   return codec.encode(codec.decode(source));
+}
+
+/// Prepares SVG for the browser's image renderer, which needs a pixel size.
+///
+/// Without absolute dimensions browsers pick different, tiny defaults. Use the
+/// viewBox instead, scaled so its longest side is between 512 and 4096 pixels.
+Uint8List sizeSvg(Uint8List source) {
+  const SvgCodec codec = SvgCodec(compressed: false, limits: _limits);
+  final SvgDocument document = codec.decode(source);
+  final SvgViewBox? box;
+  try {
+    bool open(SvgLength? length) => length == null || length.unit == '%';
+    box = open(document.width) && open(document.height) ? document.viewBox : null;
+  } on FormatException {
+    // Leave attributes that only the browser understands untouched.
+    return codec.encode(document);
+  }
+  if (box == null || box.width <= 0 || box.height <= 0) return codec.encode(document);
+  final double longest = math.max(box.width, box.height);
+  final double scale = longest.clamp(512, 4096) / longest;
+  final XmlDocument xml = document.xml;
+  xml.rootElement
+    ..setAttribute('width', '${math.max(1, (box.width * scale).round())}')
+    ..setAttribute('height', '${math.max(1, (box.height * scale).round())}');
+  return codec.encode(SvgDocument.fromXml(document: xml, limits: _limits));
 }
 
 /// Traces dark pixels into closed, editable SVG paths with transparent holes.

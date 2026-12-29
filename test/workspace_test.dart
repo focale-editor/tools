@@ -15,6 +15,8 @@ final class _Host implements ConversionHost {
   @override
   Future<Product> convert(SourceFile source, Settings settings) async => (bytes: Uint8List(10), width: 32, height: 48);
   @override
+  void cancel() {}
+  @override
   void display(bool active) {}
   @override
   void choose() {}

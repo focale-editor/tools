@@ -13,7 +13,7 @@
   "photoshop": "Verrà usata l’immagine composita salvata nel file di Photoshop.",
   "convert": "Converti",
   "converting": "Conversione…",
-  "stop": "Interrompi dopo questo file",
+  "cancel": "Annulla",
   "save": "Scarica",
   "archive": "Scarica ZIP",
   "unsupported": "Formato sconosciuto, file danneggiato o immagine troppo grande.",

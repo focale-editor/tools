@@ -13,7 +13,7 @@
   "photoshop": "Conversion uses the merged preview saved in the Photoshop file.",
   "convert": "Convert",
   "converting": "Converting…",
-  "stop": "Stop after this file",
+  "cancel": "Cancel",
   "save": "Download",
   "archive": "Download ZIP",
   "unsupported": "Unknown format, damaged file or image too large.",

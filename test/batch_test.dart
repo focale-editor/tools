@@ -11,7 +11,7 @@ import 'package:test/test.dart';
 SourceFile _file(String name, {int size = 1}) => SourceFile(name: name, size: size, read: () async => Uint8List(1));
 
 /// Supplies delayed or failed results without accessing real files.
-final class _Host implements ConversionHost {
+base class _Host implements ConversionHost {
   /// Recorded calls, in processing order.
   final List<String> operations = [];
 
@@ -27,17 +27,32 @@ final class _Host implements ConversionHost {
   }
 
   @override
+  void cancel() => gate!.completeError(StateError('Cancelled'));
+  @override
   void display(bool active) {}
   @override
   void choose() {}
   @override
   Future<Uint8List> archive(List<Entry> files) async {
     operations.add('zip ${files.length}');
+    await gate?.future;
     return Uint8List(2);
   }
 
   @override
   void download(String name, Uint8List bytes) => operations.add(name);
+}
+
+/// Counts previews of a file that can never be decoded.
+final class _BrokenPreviewHost extends _Host implements PreviewHost {
+  /// Number of decoding attempts.
+  int attempts = 0;
+
+  @override
+  Future<Uint8List> preview(SourceFile source, Product? product) async {
+    attempts++;
+    throw const FormatException();
+  }
 }
 
 void main() {
@@ -72,19 +87,74 @@ void main() {
     expect(host.operations, ['logo.png', 'logo.svg']);
     expect(container.read(batchProvider).results.map((entry) => entry.name), ['logo.webp', 'logo (2).webp']);
   });
-  test('stops between images and resumes without converting the first twice', () async {
+  test('cancels the current image and resumes without converting the first twice', () async {
+    controller.add([_file('one')]);
+    await controller.run();
+    controller.add([_file('two'), _file('three')]);
     host.gate = Completer();
-    controller.add([_file('one'), _file('two')]);
     final Future<void> run = controller.run();
-    controller.stop();
     controller.configure(quality: 20);
     controller.remove();
+    controller.cancel();
+    controller.cancel();
+    await run;
+    final Batch batch = container.read(batchProvider);
+    expect(batch.settings.quality, 85);
+    expect(batch.working, isNull);
+    expect(batch.results.single.name, 'one.webp');
+    expect(batch.files.map((entry) => entry.problem), everyElement(isNull));
+    expect(host.operations, ['one', 'two']);
+    host.gate = null;
+    await controller.run();
+    expect(host.operations, ['one', 'two', 'two', 'three']);
+    expect(container.read(batchProvider).results, hasLength(3));
+  });
+  test('converts files added during a run and keeps the limit warning', () async {
+    host.gate = Completer();
+    controller.add([_file('one')]);
+    final Future<void> run = controller.run();
+    controller.add([_file('two')]);
+    controller.add([for (int i = 0; i < 20; i++) _file('more$i')]);
     host.gate!.complete();
     await run;
-    expect(container.read(batchProvider).settings.quality, 85);
+    final Batch batch = container.read(batchProvider);
+    expect(batch.results, hasLength(20));
+    expect(host.operations.take(2), ['one', 'two']);
+    expect(batch.warning, Problem.limit);
+    expect(batch.working, isNull);
+  });
+  test('cancelling skips files added during a run', () async {
+    host.gate = Completer();
+    controller.add([_file('one')]);
+    final Future<void> run = controller.run();
+    controller.add([_file('two')]);
+    controller.cancel();
+    await run;
     expect(host.operations, ['one']);
+    expect(container.read(batchProvider).files, hasLength(2));
+  });
+  test('keeps files added while packing', () async {
+    controller.add([_file('one'), _file('two')]);
     await controller.run();
-    expect(host.operations, ['one', 'two']);
+    host.gate = Completer();
+    final Future<void> download = controller.download();
+    controller.add([_file('three')]);
+    expect(container.read(batchProvider).working, 3);
+    controller.cancel();
+    host.gate!.complete();
+    await download;
+    expect(host.operations, contains('zip 2'));
+    expect(container.read(batchProvider).files, hasLength(3));
+    expect(container.read(batchProvider).working, isNull);
+  });
+  test('does not retry a preview that failed', () async {
+    final _BrokenPreviewHost broken = _BrokenPreviewHost();
+    final ProviderContainer previews = ProviderContainer(overrides: [hostProvider.overrideWithValue(broken)]);
+    addTearDown(previews.dispose);
+    previews.listen(previewProvider((_file('bad'), null)), (_, _) {}, onError: (_, _) {});
+    // The default policy would retry after 200 ms.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(broken.attempts, 1);
   });
   test('does not open oversized sources and surfaces the batch limit', () async {
     controller.add([_file('large', size: maxInputBytes + 1), for (int i = 0; i < 20; i++) _file('small$i')]);

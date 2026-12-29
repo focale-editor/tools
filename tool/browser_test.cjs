@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
+const zlib = require("node:zlib");
 const origin = process.env.CONVERT_ORIGIN || "http://127.0.0.1:8768";
 const editorOrigin = process.env.EDITOR_ORIGIN;
 const source = {
@@ -14,6 +15,30 @@ const source = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96"><path d="M22 18h90v60H22Z"/><circle fill="white" cx="70" cy="48" r="15"/></svg>',
   ),
 };
+
+/** Encodes a detailed picture that keeps the AVIF encoder busy for a while. */
+function detailedPng(width, height) {
+  const rows = Buffer.alloc((width * 3 + 1) * height);
+  for (let i = 0; i < rows.length; i++)
+    rows[i] = i % (width * 3 + 1) ? (i * 2654435761) >>> 27 : 0;
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const size = Buffer.alloc(4);
+    const sum = Buffer.alloc(4);
+    size.writeUInt32BE(data.length);
+    sum.writeUInt32BE(zlib.crc32(body));
+    return Buffer.concat([size, body, sum]);
+  };
+  const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0]);
+  header.writeUInt32BE(width);
+  header.writeUInt32BE(height, 4);
+  return Buffer.concat([
+    Buffer.from("89504e470d0a1a0a", "hex"),
+    chunk("IHDR", header),
+    chunk("IDAT", zlib.deflateSync(rows)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
 
 async function checkLanguages(browser) {
   const page = await browser.newPage({
@@ -43,6 +68,16 @@ async function checkLanguages(browser) {
     "https://github.com/focale-editor/convert",
   );
   assert.equal(await page.locator("a[download]").count(), 0);
+  // An explicit choice also applies to a link opened in a new tab.
+  await page.goto(origin + "/fr/");
+  await menu.click();
+  const [tab] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page.locator('a[hreflang="en"]').click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await tab.waitForLoadState();
+  assert.equal(await tab.evaluate(() => document.documentElement.lang), "en");
+  await tab.close();
   await page.close();
 }
 
@@ -60,6 +95,13 @@ async function check(browser, directory) {
         req.method() !== "GET")
     )
       errors.push(req.method() + " " + req.url());
+  });
+  const fallbacks = [];
+  page.on("response", (response) => {
+    if (response.status() >= 400)
+      errors.push(response.status() + " " + response.url());
+    else if (/\/fallback\/noto/.test(response.url()))
+      fallbacks.push(response.url());
   });
   const button = (name) => page.getByRole("button", { name, exact: true });
   async function press(name) {
@@ -91,6 +133,38 @@ async function check(browser, directory) {
     await file.saveAs(location);
     return location;
   }
+  const huge = '<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"/>';
+  await open("svg-to-png/", { ...source, buffer: Buffer.from(huge) });
+  await press("Convertir");
+  await page.locator('[aria-label*="image trop grande"]').first().waitFor();
+  const icon =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600"><path d="M0 0h900v500H0Z"/></svg>';
+  await open("svg-to-png/", {
+    ...source,
+    name: "한국어 漢字龍.svg",
+    buffer: Buffer.from(icon),
+  });
+  const sized = await fs.readFile(await download());
+  assert.equal(sized.readUInt32BE(16), 1000);
+  assert.equal(sized.readUInt32BE(20), 600);
+  assert.ok(fallbacks.length > 0);
+  // Cancelling frees the codec worker, which must then accept another run.
+  await open("png-to-webp/", {
+    name: "large.png",
+    mimeType: "image/png",
+    buffer: detailedPng(3000, 2000),
+  });
+  await press("AVIF");
+  await press("Convertir");
+  await button("Annuler").waitFor();
+  await page.waitForTimeout(1500);
+  await press("Annuler");
+  await button("Convertir").waitFor();
+  await press("QOI");
+  assert.equal(
+    (await fs.readFile(await download())).toString("latin1", 0, 4),
+    "qoif",
+  );
   await open("svg-to-png/", source);
   const png = await download();
   const data = await fs.readFile(png);

@@ -13,7 +13,7 @@
   "photoshop": "Le rendu fusionné enregistré dans le fichier Photoshop sera utilisé.",
   "convert": "Convertir",
   "converting": "Conversion…",
-  "stop": "Arrêter après ce fichier",
+  "cancel": "Annuler",
   "save": "Télécharger",
   "archive": "Télécharger le ZIP",
   "unsupported": "Format inconnu, fichier endommagé ou image trop grande.",

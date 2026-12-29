@@ -29,6 +29,22 @@ void main() {
     expect(transcodeSvg(packed, compressed: false), svg);
     expect(() => transcodeSvg(utf8.encode('<html/>'), compressed: false), throwsFormatException);
   });
+  test('unsized SVG takes its pixel size from the viewBox', () {
+    String size(String attributes) =>
+        utf8.decode(sizeSvg(utf8.encode('<svg xmlns="http://www.w3.org/2000/svg" $attributes/>')));
+    expect(size('viewBox="0 0 1000 500"'), allOf(contains('width="1000"'), contains('height="500"')));
+    expect(size('viewBox="0 0 24 12"'), allOf(contains('width="512"'), contains('height="256"')));
+    expect(size('width="100%" height="100%" viewBox="0 0 9000 9000"'), contains('width="4096" height="4096"'));
+    for (final String kept in [
+      'width="20" height="30" viewBox="0 0 1000 500"',
+      'width="20" viewBox="0 0 1000 500"',
+      'viewBox="0 0 0 0"',
+      'viewBox="invalid"',
+      'width="calc(1px + 2px)" viewBox="0 0 10 10"',
+    ]) {
+      expect(size(kept), contains(kept));
+    }
+  });
   test('invalid and empty traces fail explicitly', () {
     expect(() => tracePicture(Image(width: 1, height: 1), threshold: 100, compressed: false), throwsFormatException);
     expect(() => checkBytes(Uint8List(0)), throwsFormatException);
@@ -45,6 +61,24 @@ void main() {
       expect((preview.width, preview.height), (800, 8));
       expect(preview.bytes.take(4), [180, 120, 23, 71]);
       expect(preview.bytes.last, 0);
+    });
+    test('JPEG composites transparent and translucent pixels on white', () async {
+      for (final (List<int> pixel, List<int> expected) in [
+        ([0, 0, 0, 0], [255, 255, 255]),
+        ([200, 0, 0, 128], [227, 127, 127]),
+        ([180, 120, 23, 255], [180, 120, 23]),
+      ]) {
+        final Image image = Image(width: 16, height: 16);
+        for (int i = 0; i < 256; i++) {
+          image.setPixelRgba(i % 16, i ~/ 16, pixel[0], pixel[1], pixel[2], pixel[3]);
+        }
+        final Uint8List encoded = await encodeRaster(image, format: OutputFormat.jpg, quality: 100);
+        final Image decoded = await decodeRaster(encoded, rasterFormat(encoded)!);
+        for (int channel = 0; channel < 3; channel++) {
+          expect(decoded.bytes[channel], closeTo(expected[channel], 3));
+        }
+        expect(image.bytes.take(4), pixel, reason: 'the source stays untouched');
+      }
     });
     for (final OutputFormat format in OutputFormat.values.where((f) => !f.vector)) {
       test('round trip ${format.label}', () async {
