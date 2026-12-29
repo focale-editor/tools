@@ -57,6 +57,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(t.converter.quality), findsOneWidget);
+      expect(find.text(t.converter.noPreview), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.imageOff), findsOneWidget);
+      expect(find.text(t.converter.edit), findsOneWidget);
       expect(find.text(t.converter.animation), findsNothing);
       expect(find.text(t.converter.depth), findsNothing);
       expect(find.text(t.converter.metadata), findsNothing);
@@ -106,6 +109,30 @@ void main() {
       expect(find.text('Logo.svg'), findsOneWidget);
       expect(find.text(t.converter.save), findsOneWidget);
       expect(find.text(t.converter.edit), findsOneWidget);
+
+      final BatchController queue = container.read(batchProvider.notifier);
+      queue.remove();
+      bool opened = false;
+      final SourceFile file = SourceFile(
+        name: 'art.psd',
+        size: maxPreviewBytes + 1,
+        read: () async => Uint8List(0),
+        edit: () async => opened = true,
+      );
+      queue.add([file]);
+      await tester.pumpAndSettle();
+      expect(find.text(t.converter.previewLimit(size: t.converter.size(value: 8))), findsOneWidget);
+      queue.inspected(file, {SourceFeature.photoshop, SourceFeature.missingComposite});
+      await tester.pumpAndSettle();
+      expect(find.text(t.converter.missingComposite), findsOneWidget);
+      expect(find.text(t.converter.photoshop), findsNothing);
+      expect(find.text(t.converter.noPreview), findsOneWidget);
+      await tester.tap(find.text(t.converter.convert));
+      await tester.pumpAndSettle();
+      expect(find.text(t.converter.save), findsNothing);
+      await tester.tap(find.text(t.converter.edit));
+      await tester.pumpAndSettle();
+      expect(opened, isTrue);
     });
   }
 }

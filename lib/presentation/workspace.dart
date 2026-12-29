@@ -30,6 +30,9 @@ String _size(int bytes) {
   return small ? t.converter.small(value: localized) : t.converter.size(value: localized);
 }
 
+/// Below this width the preview sits above the export settings.
+const double _stackedWidth = 760;
+
 /// Shows the conversion settings alongside, or below, a scrollable queue.
 class Workspace extends ConsumerWidget {
   /// Creates the workspace in the page's bounded Flutter host.
@@ -39,16 +42,28 @@ class Workspace extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Batch batch = ref.watch(batchProvider);
     final FThemeData theme = context.theme;
+    if (batch.files.isEmpty) return const SizedBox.shrink();
+    final Entry? single = batch.files.singleOrNull;
+    final AsyncValue<Uint8List?>? preview;
+    if (single == null || batch.warning != null) {
+      preview = null;
+    } else if (single.lacksComposite) {
+      preview = const AsyncData(null);
+    } else if (single.problem != null) {
+      preview = null;
+    } else {
+      preview = ref.watch(previewProvider((single.source, single.product)));
+    }
+    final bool unavailable = preview != null && !preview.isLoading && preview.value == null;
+    final Widget files = _Queue(batch: batch, preview: preview);
+    final Widget settings = _Settings(batch: batch, previewUnavailable: unavailable);
     return ColoredBox(
       color: theme.colors.background,
       child: DefaultTextStyle(
         style: theme.typography.body.sm.copyWith(color: theme.colors.foreground),
         child: LayoutBuilder(
           builder: (context, bounds) {
-            if (batch.files.isEmpty) return const SizedBox.shrink();
-            final Widget files = _Queue(batch: batch);
-            final Widget settings = _Settings(batch: batch);
-            return bounds.maxWidth >= 760
+            return bounds.maxWidth >= _stackedWidth
                 ? Row(
                     crossAxisAlignment: .stretch,
                     children: [
@@ -75,8 +90,11 @@ class _Queue extends ConsumerWidget {
   /// The revision displayed in the file list.
   final Batch batch;
 
+  /// Only a single selected file has a preview area.
+  final AsyncValue<Uint8List?>? preview;
+
   /// Creates a panel with file selection and removal actions.
-  const _Queue({required this.batch});
+  const _Queue({required this.batch, required this.preview});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,9 +149,11 @@ class _Queue extends ConsumerWidget {
           const SizedBox(height: 10),
           if (batch.warning case final Problem warning)
             Text(_message(warning), style: theme.typography.body.sm.copyWith(color: theme.colors.destructive)),
-          if (batch.files.length == 1 && batch.files.single.problem == null && batch.warning == null) ...[
+          if (preview case final AsyncValue<Uint8List?> state) ...[
             _FileRow(index: 0, entry: batch.files.single, active: busy, busy: busy),
-            Expanded(child: _Preview(entry: batch.files.single)),
+            Expanded(
+              child: _Preview(entry: batch.files.single, preview: state),
+            ),
           ] else
             Expanded(
               child: ListView.builder(
@@ -149,16 +169,18 @@ class _Queue extends ConsumerWidget {
 }
 
 /// Displays a bounded copy of the input, then the actual converted result.
-class _Preview extends ConsumerWidget {
+class _Preview extends StatelessWidget {
   /// File to display, with optional converted content.
   final Entry entry;
 
+  /// Current result of the bounded preview decoder.
+  final AsyncValue<Uint8List?> preview;
+
   /// Creates a preview for a single-file queue.
-  const _Preview({required this.entry});
+  const _Preview({required this.entry, required this.preview});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<Uint8List?> preview = ref.watch(previewProvider((entry.source, entry.product)));
+  Widget build(BuildContext context) {
     if (preview.value case final Uint8List bytes) {
       return Padding(
         padding: const .only(top: 8),
@@ -173,7 +195,41 @@ class _Preview extends ConsumerWidget {
         ),
       );
     }
-    return const SizedBox.shrink();
+    if (preview.isLoading) return const Center(child: FCircularProgress(size: .xl));
+    final FThemeData theme = context.theme;
+    final bool compact = MediaQuery.sizeOf(context).width < _stackedWidth;
+    final String? reason = entry.lacksComposite
+        ? t.converter.missingComposite
+        : entry.exceedsPreviewLimit
+        ? t.converter.previewLimit(size: t.converter.size(value: maxPreviewBytes ~/ 1048576))
+        : null;
+    return Center(
+      child: SingleChildScrollView(
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              Icon(FLucideIcons.imageOff, size: compact ? 26 : 36, color: theme.colors.mutedForeground),
+              SizedBox(height: compact ? 6 : 10),
+              Text(
+                t.converter.noPreview,
+                textAlign: .center,
+                style: theme.typography.body.sm.copyWith(fontWeight: .w600, height: 1.25),
+              ),
+              if (reason != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  reason,
+                  textAlign: .center,
+                  style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground, height: 1.25),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -204,7 +260,7 @@ class _FileRow extends ConsumerWidget {
         border: Border(top: BorderSide(color: theme.colors.border)),
       ),
       child: Padding(
-        padding: const .symmetric(vertical: 15),
+        padding: .symmetric(vertical: !multiple && MediaQuery.sizeOf(context).width < _stackedWidth ? 10 : 15),
         child: Row(
           children: [
             Icon(
@@ -240,12 +296,18 @@ class _FileRow extends ConsumerWidget {
                   if (active) ...[
                     const SizedBox(height: 6),
                     FProgress(semanticsLabel: t.converter.converting),
+                  ] else if (entry.lacksComposite) ...[
+                    if (multiple)
+                      Text(
+                        t.converter.missingComposite,
+                        style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground),
+                      ),
                   ] else if (entry.problem case final Problem problem)
                     Text(_message(problem), style: theme.typography.body.sm.copyWith(color: theme.colors.destructive)),
                 ],
               ),
             ),
-            if (output != null && multiple && entry.source.edit != null)
+            if (multiple && (output != null || entry.lacksComposite) && entry.source.edit != null)
               FButton.icon(
                 semanticsLabel: '${t.converter.edit} · ${entry.source.name}',
                 variant: .ghost,
@@ -277,13 +339,17 @@ class _Settings extends ConsumerWidget {
   /// The revision whose settings are edited.
   final Batch batch;
 
+  /// Lets the user send the original to Focale even before conversion.
+  final bool previewUnavailable;
+
   /// Creates the output panel.
-  const _Settings({required this.batch});
+  const _Settings({required this.batch, required this.previewUnavailable});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FThemeData theme = context.theme;
     final BatchController controller = ref.read(batchProvider.notifier);
+    final Entry? single = batch.files.singleOrNull;
     final OutputFormat format = batch.settings.format;
     final bool busy = batch.working != null;
     final Set<SourceFeature> features = {for (final entry in batch.convertible) ...entry.features};
@@ -376,13 +442,16 @@ class _Settings extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 10),
-            if (batch.files.length == 1 &&
-                batch.files.single.product != null &&
-                batch.files.single.source.edit != null) ...[
+            if (single != null &&
+                single.source.edit != null &&
+                (previewUnavailable ||
+                    single.lacksComposite ||
+                    single.problem == Problem.unsupported ||
+                    single.product != null)) ...[
               FButton(
                 variant: .outline,
                 prefix: const Icon(FLucideIcons.pencil),
-                onPress: () => controller.edit(batch.files.single.source),
+                onPress: busy ? null : () => controller.edit(single.source),
                 child: ButtonLabel(t.converter.edit),
               ),
               const SizedBox(height: 8),
@@ -407,7 +476,7 @@ class _Action extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final BatchController controller = ref.read(batchProvider.notifier);
     final int count = batch.results.length;
-    final bool pending = batch.files.any((e) => e.product == null && e.problem == null);
+    final bool pending = batch.convertible.any((entry) => entry.product == null);
     if (batch.working case final int index) {
       final bool packing = index == batch.files.length;
       return Semantics(
@@ -427,7 +496,7 @@ class _Action extends ConsumerWidget {
     }
     return FButton(
       prefix: const Icon(FLucideIcons.arrowRightLeft),
-      onPress: controller.run,
+      onPress: batch.files.any((entry) => entry.canAttempt) ? controller.run : null,
       child: ButtonLabel(t.converter.convert),
     );
   }

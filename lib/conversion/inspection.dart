@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:animcodec/animcodec.dart' as animation;
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:imcodec/imcodec.dart' as img;
+import 'package:psdkit/psdkit.dart' show PsdDocument;
 
 /// Facts about an original that can affect the conversion settings.
 enum SourceFeature {
@@ -11,6 +12,9 @@ enum SourceFeature {
 
   /// Photoshop stores a composite separately from its layers.
   photoshop,
+
+  /// Photoshop explicitly marked its composite as a placeholder.
+  missingComposite,
 
   /// The original contains more than one animation frame.
   animated,
@@ -44,9 +48,11 @@ Set<SourceFeature> metadataFeatures(img.DecodedImageMetadata? info) => {
 Set<SourceFeature> inspectSource(Uint8List bytes) {
   checkBytes(bytes);
   if (isPhotoshop(bytes)) {
+    final PsdDocument document = readPhotoshop(bytes);
     return {
       SourceFeature.photoshop,
-      if (bytes.length >= 24 && ByteData.sublistView(bytes).getUint16(22) > 8) SourceFeature.highDepth,
+      if (missingComposite(document)) SourceFeature.missingComposite,
+      if (document.depth > 8) SourceFeature.highDepth,
     };
   }
   final img.ImageFormat? format = img.ImageFormat.sniff(bytes);

@@ -26,7 +26,6 @@ final class SourceFile {
   /// Immediate settings while the browser is still inspecting the original.
   Set<SourceFeature> get suggestedFeatures => {
     if (RegExp(r'\.svgz?$', caseSensitive: false).hasMatch(name)) SourceFeature.vector,
-    if (RegExp(r'\.ps[db]$', caseSensitive: false).hasMatch(name)) SourceFeature.photoshop,
   };
 }
 
@@ -60,6 +59,25 @@ typedef Settings = ({OutputFormat format, int quality, int threshold});
 /// One lazy input and its corresponding result or error.
 typedef Entry = ({SourceFile source, String name, Product? product, Problem? problem, Set<SourceFeature> features});
 
+/// The preview budget is independent of the file conversion limit.
+const int maxPreviewBytes = 8 * 1024 * 1024;
+
+/// Source restrictions that persist across changes to the output settings.
+extension EntryAvailability on Entry {
+  /// Whether Photoshop only stored a placeholder for the layer stack.
+  bool get lacksComposite => features.contains(SourceFeature.missingComposite);
+
+  /// Conversion failures may be retried, but source restrictions are final.
+  bool get canAttempt => !lacksComposite && problem != Problem.limit;
+
+  /// Preview the converted file once available, including for large originals.
+  bool get exceedsPreviewLimit => _tooLargeForPreview(source, product);
+}
+
+/// Applies the same size check to the decoder and the explanation in the UI.
+bool _tooLargeForPreview(SourceFile source, Product? product) =>
+    (product?.bytes.length ?? source.size) > maxPreviewBytes;
+
 /// Optional bounded previews supplied by a capable host.
 abstract interface class PreviewHost {
   /// Returns a PNG preview of the source or its encoded result.
@@ -72,7 +90,7 @@ final previewProvider = FutureProvider.autoDispose.family<Uint8List?, (SourceFil
   final ConversionHost host = ref.watch(hostProvider);
   if (host is! PreviewHost) return null;
   final (SourceFile source, Product? product) = request;
-  if ((product?.bytes.length ?? source.size) > 8 * 1024 * 1024) return null;
+  if (_tooLargeForPreview(source, product)) return null;
   return (host as PreviewHost).preview(source, product);
 }, retry: (_, _) => null);
 
@@ -124,7 +142,7 @@ final class Batch {
   const Batch({required this.settings, this.files = const [], this.working, this.warning});
 
   /// Originals that can still contribute to the output.
-  Iterable<Entry> get convertible => files.where((entry) => entry.problem == null);
+  Iterable<Entry> get convertible => files.where((entry) => entry.problem == null && !entry.lacksComposite);
 
   /// Only completed items are offered for download.
   List<Entry> get results => files.where((file) => file.product != null).toList();
@@ -268,14 +286,13 @@ final class BatchController extends Notifier<Batch> {
     // Read the current list on each turn because files can be added meanwhile.
     for (int i = 0; i < state.files.length; i++) {
       final Entry entry = state.files[i];
-      if (entry.product != null) {
+      if (entry.product != null || !entry.canAttempt) {
         continue;
       }
       state = Batch(settings: settings, files: state.files, working: i, warning: warning);
       Problem? problem;
       Product? product;
       try {
-        if (entry.source.size > maxInputBytes) throw Problem.limit;
         final Product result = await host.convert(entry.source, settings);
         if (total + result.bytes.length > maxOutputBytes) throw Problem.output;
         total += result.bytes.length;

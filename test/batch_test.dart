@@ -177,6 +177,37 @@ void main() {
     expect(container.read(batchProvider).files.single.features, isEmpty);
   });
 
+  test('an unavailable Photoshop file stays blocked across settings changes and mixed batches', () async {
+    final SourceFile placeholder = _file('art.psd');
+    controller.add([placeholder]);
+    controller.inspected(placeholder, {SourceFeature.photoshop, SourceFeature.missingComposite});
+    controller.configure(format: OutputFormat.png);
+    expect(container.read(batchProvider).convertible, isEmpty);
+    await controller.run();
+    expect(host.operations, isEmpty);
+    controller.add([_file('photo.jpg')]);
+    await controller.run();
+    await controller.download();
+    expect(host.operations, ['photo.jpg', 'photo.png']);
+    expect(container.read(batchProvider).results.single.name, 'photo.png');
+  });
+
+  test('the preview limit does not prevent conversion or a smaller result preview', () async {
+    final _BrokenPreviewHost previews = _BrokenPreviewHost();
+    final ProviderContainer scoped = ProviderContainer(overrides: [hostProvider.overrideWithValue(previews)]);
+    addTearDown(scoped.dispose);
+    final SourceFile large = _file('large.png', size: maxPreviewBytes + 1);
+    final BatchController queue = scoped.read(batchProvider.notifier);
+    queue.add([large]);
+    expect(await scoped.read(previewProvider((large, null)).future), isNull);
+    expect(previews.attempts, 0);
+    await queue.run();
+    final Entry converted = scoped.read(batchProvider).results.single;
+    expect(converted.exceedsPreviewLimit, isFalse);
+    await expectLater(scoped.read(previewProvider((large, converted.product)).future), throwsFormatException);
+    expect(previews.attempts, 1);
+  });
+
   test('does not retry a preview that failed', () async {
     final _BrokenPreviewHost broken = _BrokenPreviewHost();
     final ProviderContainer previews = ProviderContainer(overrides: [hostProvider.overrideWithValue(broken)]);

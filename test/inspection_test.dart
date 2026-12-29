@@ -2,10 +2,47 @@ import 'dart:typed_data';
 
 import 'package:animcodec/animcodec.dart';
 import 'package:focale_convert/conversion/inspection.dart';
+import 'package:focale_convert/conversion/portable.dart';
 import 'package:imcodec/imcodec.dart' as img;
+import 'package:psdkit/psdkit.dart';
 import 'package:test/test.dart';
 
+/// A real white pixel is valid unless Photoshop marks it as a placeholder.
+Uint8List _photoshop(PsdVersion version, {bool? merged}) {
+  final PsdDocument white = PsdDocument(
+    version: version,
+    width: 1,
+    height: 1,
+    channels: 3,
+    depth: 8,
+    colorMode: PsdColorMode.rgb,
+    mergedImage: List.generate(3, (_) => Uint8List.fromList([255])),
+  );
+  if (merged == null) return PsdCodec.encode(white);
+  return PsdCodec.encode(
+    white.withImageResourceData(
+      PsdVersionInfo(version: 1, hasRealMergedData: merged, writerName: 'Test', readerName: 'Test', fileVersion: 1),
+    ),
+  );
+}
+
 void main() {
+  for (final PsdVersion version in PsdVersion.values) {
+    test('${version.name} rejects placeholder pixels even before inspection', () {
+      final Uint8List bytes = _photoshop(version, merged: false);
+      expect(() => decodePortable(bytes), throwsFormatException);
+      expect(inspectSource(bytes), {SourceFeature.photoshop, SourceFeature.missingComposite});
+    });
+
+    test('${version.name} keeps genuine white composites and older files without a flag', () {
+      for (final bool? merged in [true, null]) {
+        final Uint8List bytes = _photoshop(version, merged: merged);
+        expect(inspectSource(bytes), {SourceFeature.photoshop});
+        expect(decodePortable(bytes).bytes, [255, 255, 255, 255]);
+      }
+    });
+  }
+
   final img.Image red = img.Image(width: 1, height: 1)..setPixelRgb(0, 0, 255, 0, 0);
   final img.Image blue = img.Image(width: 1, height: 1)..setPixelRgb(0, 0, 0, 0, 255);
 

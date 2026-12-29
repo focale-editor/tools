@@ -48,20 +48,32 @@ bool usesPortableDecoder(img.ImageFormat? format) => _portableOptions.containsKe
   return (bytes, metadata.width, metadata.height);
 }
 
+/// Reads the Photoshop header and resources without expanding the pixel planes.
+PsdDocument readPhotoshop(Uint8List bytes) => PsdCodec.decode(
+  bytes,
+  options: const PsdReadOptions(
+    lazyPixels: true,
+    maxPixels: maxPixels,
+    maxDecodedBytes: maxPixels * 8,
+    maxTotalDecodedBytes: maxPixels * 8,
+    maxLayers: 4096,
+  ),
+);
+
+/// Photoshop can write a valid but blank placeholder instead of the artwork.
+/// Older documents without version information can still have a real composite.
+bool missingComposite(PsdDocument document) => switch (document.decodedImageResource(PsdImageResourceIds.versionInfo)) {
+  PsdVersionInfo(:final hasRealMergedData) => !hasRealMergedData,
+  _ => false,
+};
+
 /// Decodes a stored composite or a portable raster on the calling thread.
 img.Image decodePortable(Uint8List bytes) {
   checkBytes(bytes);
   if (isPhotoshop(bytes)) {
-    final PsdDocument document = PsdCodec.decode(
-      bytes,
-      options: const PsdReadOptions(
-        lazyPixels: true,
-        maxPixels: maxPixels,
-        maxDecodedBytes: maxPixels * 8,
-        maxTotalDecodedBytes: maxPixels * 8,
-        maxLayers: 4096,
-      ),
-    );
+    final PsdDocument document = readPhotoshop(bytes);
+    // Conversion can start before the background inspection finishes.
+    if (missingComposite(document)) throw const FormatException('No merged Photoshop image.');
     final PsdRgbaImage merged = PsdPixels.decodeMerged(document);
     return img.Image.fromRgba(width: merged.width, height: merged.height, bytes: merged.bytes, copy: false);
   }
