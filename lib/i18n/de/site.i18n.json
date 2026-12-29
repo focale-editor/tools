@@ -18,7 +18,7 @@
     "popular": "Beliebte Konvertierungen",
     "input": "Eingabe",
     "output": "Ausgabe",
-    "details": "Maximal 24 Megapixel. Bilder werden mit 8 Bit ohne Metadaten exportiert. Bei Animationen wird nur das erste Bild umgewandelt. PSD und PSB benötigen ein gespeichertes Gesamtbild. SVG und SVGZ behalten den Dokumentinhalt bei. Andere Bilder werden einfarbig vektorisiert.",
+    "details": "Maximal 24 Megapixel. Bilder werden mit 8 Bit ohne Metadaten konvertiert. GIF, APNG und WebP können Animationen erhalten. Bei PDF und PDF-kompatiblen AI-Dateien wird die erste Seite gelesen. Dokumente mit Ebenen und Focale-Projekte werden teilweise unterstützt. Beim Wechsel zwischen SVG und SVGZ bleibt das Markup erhalten.",
     "discover": "Focale entdecken",
     "licenses": "Lizenzen und Quellcode",
     "language": "Sprache",
@@ -27,7 +27,7 @@
   "guides(map)": {
     "heic-to-jpg": "Öffnen Sie Handyfotos auf weiteren Geräten.",
     "png-to-webp": "Passen Sie die Komprimierung für das Web an und erhalten Sie transparente Bereiche.",
-    "psd-to-png": "Extrahieren Sie das gespeicherte Gesamtbild aus einer Photoshop-Datei. Die Ebenen bleiben im Original erhalten.",
+    "psd-to-png": "Wandeln Sie eine Photoshop-Datei in PNG um. Die Ebenen bleiben im Original erhalten.",
     "svg-to-png": "Exportieren Sie die Grafik in Originalgröße mit den im Browser verfügbaren Schriften.",
     "png-to-svg": "Wandeln Sie ein Logo oder eine Strichzeichnung in bearbeitbare schwarze Pfade um. Passen Sie vor dem Export den Schwellenwert an.",
     "jxl-to-png": "Öffnen Sie JPEG XL in weiteren Anwendungen.",

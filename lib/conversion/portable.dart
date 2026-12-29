@@ -1,25 +1,14 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:compose/compose.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/limits.dart';
+import 'package:focale_convert/conversion/photoshop.dart';
 import 'package:focale_convert/shared/pixel_outline.dart';
 import 'package:imcodec/imcodec.dart' as img;
 import 'package:psdkit/psdkit.dart';
 import 'package:svgkit/svgkit.dart';
-
-/// Upper bound for an individual file before reading its bytes.
-const int maxInputBytes = 64 * 1024 * 1024;
-
-/// Maximum number of RGBA pixels in a decoded canvas.
-const int maxPixels = 24000000;
-
-/// Upper bound for encoded images held in memory.
-const int maxOutputBytes = 96 * 1024 * 1024;
-
-/// Rejects empty or oversized input before the codecs allocate memory.
-void checkBytes(Uint8List bytes) {
-  if (bytes.isEmpty || bytes.length > maxInputBytes) throw const FormatException('Invalid input size');
-}
 
 /// Whether the input carries the Photoshop file signature.
 bool isPhotoshop(Uint8List input) => input.length >= 4 && ByteData.sublistView(input).getUint32(0) == 0x38425053;
@@ -55,8 +44,8 @@ PsdDocument readPhotoshop(Uint8List bytes) => PsdCodec.decode(
     lazyPixels: true,
     maxPixels: maxPixels,
     maxDecodedBytes: maxPixels * 8,
-    maxTotalDecodedBytes: maxPixels * 8,
-    maxLayers: 4096,
+    maxTotalDecodedBytes: maxLayerBytes,
+    maxLayers: maxLayers,
   ),
 );
 
@@ -73,7 +62,12 @@ img.Image decodePortable(Uint8List bytes) {
   if (isPhotoshop(bytes)) {
     final PsdDocument document = readPhotoshop(bytes);
     // Conversion can start before the background inspection finishes.
-    if (missingComposite(document)) throw const FormatException('No merged Photoshop image.');
+    if (missingComposite(document)) {
+      final Composition? scene = photoshopLayers(document);
+      if (scene == null) throw const FormatException('Unsupported Photoshop layer stack.');
+      final Uint8List rgba = scene.rgba8(width: document.width, height: document.height, maxPixels: maxPixels);
+      return img.Image.fromRgba(width: document.width, height: document.height, bytes: rgba, copy: false);
+    }
     final PsdRgbaImage merged = PsdPixels.decodeMerged(document);
     return img.Image.fromRgba(width: merged.width, height: merged.height, bytes: merged.bytes, copy: false);
   }
@@ -119,11 +113,8 @@ Uint8List sizeSvg(Uint8List source) {
   return codec.encode(SvgDocument.fromXml(document: xml, limits: _limits));
 }
 
-/// Traces dark pixels into closed, editable SVG paths with transparent holes.
-///
-/// The threshold is evaluated against the appearance on white. Exact pixel
-/// boundaries work best on small logos and high-contrast line drawings.
-Uint8List tracePicture(img.Image image, {required int threshold, required bool compressed}) {
+/// Extracts closed, editable pixel contours shared by both vector writers.
+PixelOutlineTracer traceOutline(img.Image image, int threshold) {
   RangeError.checkValueInInterval(threshold, 1, 254, 'threshold');
   final int w = image.width;
   final int h = image.height;
@@ -155,6 +146,17 @@ Uint8List tracePicture(img.Image image, {required int threshold, required bool c
     final int sides = mask[i] >> 1;
     if (sides != 0) graph.add(i % w, i ~/ w, sides);
   }
+  return graph;
+}
+
+/// Traces dark pixels into closed, editable SVG paths with transparent holes.
+///
+/// The threshold is evaluated against the appearance on white. Exact pixel
+/// boundaries work best on small logos and high-contrast line drawings.
+Uint8List tracePicture(img.Image image, {required int threshold, required bool compressed}) {
+  final PixelOutlineTracer graph = traceOutline(image, threshold);
+  final int w = image.width;
+  final int h = image.height;
   final StringBuffer paths = StringBuffer();
   for (final List<String> contour in graph.contours((x, y) => '${x.toInt()} ${y.toInt()}')) {
     paths.write('M${contour.join(' ')}Z');

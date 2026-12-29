@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:focale_convert/conversion/formats.dart';
-import 'package:focale_convert/conversion/portable.dart';
+import 'package:focale_convert/conversion/limits.dart';
 import 'package:imcodec_native/imcodec_native.dart' as img;
 // 0.2.12 exposes asynchronous decoders and encoder request builders, but
 // only its shared backend can submit those requests to the built-in worker.
@@ -88,8 +88,18 @@ Future<Uint8List> encodeRaster(img.Image image, {required OutputFormat format, i
     .qoi => const img.NativeQoiEncoder(
       maxOutputBytes: maxOutputBytes,
     ).createRequest(image, const img.QoiEncodeOptions()),
+    .gif ||
+    .apng ||
+    .bmp ||
+    .tga ||
+    .exr ||
+    .psd ||
+    .psb ||
+    .focale ||
+    .xcf => throw ArgumentError('Use encodePortable for portable output'),
+    .pdf => throw ArgumentError('Use the document worker for PDF'),
     .ico || .icns => throw ArgumentError('Use encodeIcon for icon output'),
-    .svg || .svgz => throw ArgumentError('Use tracePicture for vector output'),
+    .fvector || .svg || .svgz => throw ArgumentError('Use tracePicture for vector output'),
   };
   return (await backend.executeAsync(request)).bytes;
 }

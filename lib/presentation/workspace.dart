@@ -266,7 +266,7 @@ class _FileRow extends ConsumerWidget {
             Icon(
               output != null
                   ? FLucideIcons.circleCheck
-                  : entry.features.contains(SourceFeature.vector)
+                  : entry.features.contains(SourceFeature.vector) || entry.features.contains(SourceFeature.artwork)
                   ? FLucideIcons.penTool
                   : FLucideIcons.fileImage,
               size: 24,
@@ -354,17 +354,46 @@ class _Settings extends ConsumerWidget {
     final bool busy = batch.working != null;
     final Set<SourceFeature> features = {for (final entry in batch.convertible) ...entry.features};
     final bool trace =
-        format.vector && batch.convertible.any((entry) => !entry.features.contains(SourceFeature.vector));
+        format.vector &&
+        batch.convertible.any(
+          (entry) =>
+              format == .fvector ||
+              !entry.features.contains(SourceFeature.vector) && !entry.features.contains(SourceFeature.artwork),
+        );
+    final bool quality =
+        format.quality &&
+        (format != .webp || batch.convertible.any((entry) => !entry.features.contains(SourceFeature.animated)));
     final int value = trace ? batch.settings.threshold : batch.settings.quality;
     final int scale = trace ? 254 : 100;
     final List<String> hints = [
       if (features.contains(SourceFeature.photoshop)) t.converter.photoshop,
-      if (features.contains(SourceFeature.animated)) t.converter.animation,
+      if (features.contains(SourceFeature.page)) t.converter.firstPage,
+      if (features.any(
+            const {
+              SourceFeature.photoshop,
+              SourceFeature.photoshopLayers,
+              SourceFeature.layers,
+              SourceFeature.artwork,
+              SourceFeature.vector,
+              SourceFeature.page,
+            }.contains,
+          ) &&
+          const {
+            OutputFormat.psd,
+            OutputFormat.psb,
+            OutputFormat.xcf,
+            OutputFormat.focale,
+            OutputFormat.pdf,
+          }.contains(format))
+        t.converter.flatten,
+      if (features.contains(SourceFeature.photoshopLayers) || features.contains(SourceFeature.layers))
+        t.converter.photoshopLayers,
+      if (features.contains(SourceFeature.animated) && !format.animation) t.converter.animation,
       if (!format.vector && features.contains(SourceFeature.highDepth)) t.converter.depth,
       if (features.contains(SourceFeature.metadata)) t.converter.metadata,
       if (format == OutputFormat.jpg && features.contains(SourceFeature.transparency)) t.converter.transparent,
       if (trace) t.converter.trace,
-      if (format.vector && features.contains(SourceFeature.vector)) t.converter.preserve,
+      if (format.vector && format != .fvector && features.contains(SourceFeature.vector)) t.converter.preserve,
       if (format.iconLimit case final int limit when batch.convertible.isNotEmpty) t.converter.icon(limit: limit),
     ];
     return ColoredBox(
@@ -404,7 +433,7 @@ class _Settings extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(height: 18),
-                    if (trace || format.quality) ...[
+                    if (trace || quality) ...[
                       Row(
                         children: [
                           Expanded(child: Text(trace ? t.converter.threshold : t.converter.quality)),

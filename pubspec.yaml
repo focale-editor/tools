@@ -14,6 +14,10 @@ dependencies:
     sdk: flutter
   animcodec: ^0.2.2
   archive: ^4.8.3
+  compose:
+    git:
+      url: https://github.com/focale-editor/compose.git
+      ref: d185d74c2819b3bbe0e74bcab6ff64e483c5d312
   flutter_riverpod: ^3.5.0
   forui: ^0.28.1
   imcodec: ^0.5.11
@@ -25,6 +29,9 @@ dependencies:
   slang_flutter: ^4.19.0
   svgkit: ^0.1.0
   web: ^1.1.2
+  xcfkit: ^0.1.1
+  rawkit: ^0.3.6
+  pdf: ^3.13.1
 
 dev_dependencies:
   flutter_test:

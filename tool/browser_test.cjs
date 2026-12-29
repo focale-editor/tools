@@ -198,10 +198,16 @@ async function check(browser, directory) {
     "hex",
   );
   await open("png-to-webp/", [opaque, { ...opaque, name: "animated.png", buffer: twoFrames }]);
+  assert.equal(await animation.count(), 0);
+  await press("PNG");
   await animation.waitFor();
   await press("Retirer animated.png");
   await animation.waitFor({ state: "detached" });
   assert.equal(await metadata.count(), 0);
+  await open("png-to-webp/", { name: "two.gif", mimeType: "image/gif", buffer: twoFrames });
+  const movie = await fs.readFile(await download());
+  assert.equal(movie.toString("ascii", 8, 12), "WEBP");
+  assert.equal(movie.toString("binary").split("ANMF").length - 1, 2);
   const huge = '<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"/>';
   await open("svg-to-png/", { ...source, buffer: Buffer.from(huge) });
   await press("Convertir");
@@ -246,14 +252,23 @@ async function check(browser, directory) {
   assert.equal(vector.match(/M/g).length, 2);
   await checkOriginal(png, data.length);
   const outputs = [];
-  for (const name of ["HEIC", "AVIF", "WebP", "JXL", "TIFF", "QOI", "SVGZ"]) {
+  for (const name of [
+    "HEIC", "AVIF", "WebP", "JXL", "TIFF", "QOI", "SVGZ", "GIF", "APNG",
+    "BMP", "TGA", "EXR", "PSD", "PSB", "XCF", "PDF", "Focale", "FVector",
+  ]) {
     await press(name);
-    outputs.push(await download());
+    const file = await download();
+    assert.equal(path.extname(file), "." + name.toLowerCase());
+    outputs.push(file);
   }
+  // An Illustrator document can carry a complete compatibility PDF.
+  const ai = path.join(directory, "mark.ai");
+  await fs.copyFile(path.join(directory, "mark.pdf"), ai);
+  outputs.push(ai);
   await open("heic-to-jpg/", outputs);
   const zip = await fs.readFile(await download("Télécharger le ZIP"));
   assert.equal(zip.readUInt16LE(zip.length - 12), outputs.length);
-  assert.ok(zip.includes(Buffer.from("mark (7).jpg")));
+  assert.ok(zip.includes(Buffer.from(`mark (${outputs.length}).jpg`)));
   await press("Tout effacer");
   await page.locator("#pick").waitFor();
   await page.setViewportSize({ width: 390, height: 844 });

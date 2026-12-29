@@ -34,6 +34,10 @@ function deliver(files) {
 }
 
 window.convertHost = {
+  async pdf(bytes, limit, edge) {
+    const { render } = await import("./document.mjs");
+    return render(bytes, limit, edge);
+  },
   failed,
   attach(callback) {
     receive = callback;

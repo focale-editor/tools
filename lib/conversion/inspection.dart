@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:animcodec/animcodec.dart' as animation;
+import 'package:focale_convert/conversion/limits.dart';
+import 'package:focale_convert/conversion/photoshop.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:imcodec/imcodec.dart' as img;
 import 'package:psdkit/psdkit.dart' show PsdDocument;
@@ -10,10 +12,22 @@ enum SourceFeature {
   /// SVG markup can be kept when changing its compression.
   vector,
 
+  /// An editable Focale vector scene can be exported directly to SVG.
+  artwork,
+
+  /// PDF or Illustrator artwork is rendered one page at a time.
+  page,
+
+  /// Visible document layers will be composited.
+  layers,
+
   /// Photoshop stores a composite separately from its layers.
   photoshop,
 
-  /// Photoshop explicitly marked its composite as a placeholder.
+  /// Compose can render the available Photoshop layers directly.
+  photoshopLayers,
+
+  /// Neither a merged image nor a supported layer stack is available.
   missingComposite,
 
   /// The original contains more than one animation frame.
@@ -50,8 +64,14 @@ Set<SourceFeature> inspectSource(Uint8List bytes) {
   if (isPhotoshop(bytes)) {
     final PsdDocument document = readPhotoshop(bytes);
     return {
-      SourceFeature.photoshop,
-      if (missingComposite(document)) SourceFeature.missingComposite,
+      if (!missingComposite(document))
+        SourceFeature.photoshop
+      else if (photoshopLayers(document) != null)
+        SourceFeature.photoshopLayers
+      else ...{
+        SourceFeature.photoshop,
+        SourceFeature.missingComposite,
+      },
       if (document.depth > 8) SourceFeature.highDepth,
     };
   }

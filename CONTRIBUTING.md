@@ -61,6 +61,13 @@ dart --disable-dart-dev tool/pages.dart https://web.focale-editor.app https://co
   its asynchronous encoder and its worker factory, used for cancellation. When
   updating it, check `lib/conversion/raster.dart`, `lib/data/codec_worker.dart` and
   the version in `tool/notices.html`, then run the browser test.
+- The build runs `npm ci` in `build/pdfjs` to bundle PDF.js, fonts and decoders
+  from the lockfile. Keep these assets on the same origin. Test PDF and RAW
+  files in the browser when upgrading the relevant dependencies.
+- For layered formats, decode the file with its codec package and translate the
+  document to a Focale Compose scene in `lib/conversion`: `photoshop.dart`,
+  `xcf.dart` or `projects.dart`. Reject unsupported appearances rather than
+  substituting a cached thumbnail.
 - Keep the notices in `web/notices` in sync with the bundled fonts.
 
 ## Deployment

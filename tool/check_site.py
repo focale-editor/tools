@@ -61,6 +61,12 @@ def check(base: str):
     for asset in (
         "main.dart.js",
         "convert_worker.js",
+        "pdfjs/pdf.mjs",
+        "pdfjs/pdf.worker.mjs",
+        "document.mjs",
+        "assets/packages/rawkit/assets/web/rawkit_web.wasm",
+        "notices/pdfjs.txt",
+        "notices/libraw.txt",
         "flutter_bootstrap.js",
         "assets/packages/imcodec_native/assets/web/imcodec_native.wasm",
         "assets/assets/fonts/JP.ttf",

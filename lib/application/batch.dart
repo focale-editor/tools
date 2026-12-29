@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/inspection.dart';
-import 'package:focale_convert/conversion/portable.dart';
+import 'package:focale_convert/conversion/limits.dart';
 
 /// A browser file whose bytes are loaded on demand and released after use.
 final class SourceFile {
@@ -64,7 +64,7 @@ const int maxPreviewBytes = 8 * 1024 * 1024;
 
 /// Source restrictions that persist across changes to the output settings.
 extension EntryAvailability on Entry {
-  /// Whether Photoshop only stored a placeholder for the layer stack.
+  /// Whether a placeholder has no supported layer reconstruction.
   bool get lacksComposite => features.contains(SourceFeature.missingComposite);
 
   /// Conversion failures may be retried, but source restrictions are final.

@@ -5,12 +5,16 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:focale_convert/application/batch.dart';
+import 'package:focale_convert/conversion/documents.dart';
 import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/inspection.dart';
+import 'package:focale_convert/conversion/limits.dart';
 import 'package:focale_convert/conversion/portable.dart';
+import 'package:focale_convert/conversion/projects.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
 import 'package:focale_convert/data/codec_worker.dart';
+import 'package:focale_convert/data/document_rendering.dart';
 import 'package:focale_convert/data/editor_handoff.dart';
 import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat, NativeImageFormat, inspectImage;
 import 'package:web/web.dart' as web;
@@ -55,7 +59,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
     for (final SourceFile source in sources) {
       if (!controller.contains(source) || source.size > maxInputBytes) continue;
       try {
-        final Set<SourceFeature> features = await _inspect(await source.read());
+        final Set<SourceFeature> features = await _inspect(await source.read(), source.name);
         controller.inspected(source, features);
       } on Object catch (error) {
         // Unsupported headers must not prevent a preview or conversion.
@@ -80,8 +84,12 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   }
 
   /// Uses the portable worker for animation and metadata parsing.
-  Future<Set<SourceFeature>> _inspect(Uint8List bytes) async {
+  Future<Set<SourceFeature>> _inspect(Uint8List bytes, String name) async {
     checkBytes(bytes);
+    if (isCameraFile(name)) return {SourceFeature.highDepth};
+    if (isPdf(bytes)) return {SourceFeature.page};
+    if (isVectorProject(bytes)) return {SourceFeature.artwork};
+    if (isProject(bytes) || isXcf(bytes, name)) return {SourceFeature.layers};
     final ImageFormat? format = rasterFormat(bytes);
     if (format is NativeImageFormat || format == ImageFormat.jpegXl || format == ImageFormat.openExr) {
       await prepareCodecs();
@@ -148,12 +156,37 @@ final class BrowserHost implements ConversionHost, PreviewHost {
     checkBytes(bytes);
     final OutputFormat output = settings.format;
     final bool compress = output == OutputFormat.svgz;
-    if (output.vector && !isPhotoshop(bytes) && rasterFormat(bytes) == null) {
+    if (output.vector && output != .fvector && isVectorProject(bytes)) {
+      return _work(['artwork', bytes, compress], cancellation);
+    }
+    if (output.vector &&
+        output != .fvector &&
+        !isProject(bytes) &&
+        !isCameraFile(source.name) &&
+        !isPdf(bytes) &&
+        !isXcf(bytes, source.name) &&
+        !isPhotoshop(bytes) &&
+        rasterFormat(bytes) == null) {
       return _work(['svg', bytes, compress], cancellation);
     }
-    final Image image = await _decode(bytes, cancellation: cancellation, iconLimit: output.iconLimit);
+    if (output.animation && const {ImageFormat.gif, ImageFormat.png, ImageFormat.webp}.contains(rasterFormat(bytes))) {
+      final Product movie = await _work(['animation', bytes, output.name], cancellation);
+      check();
+      if (movie.bytes.isNotEmpty) return movie;
+    }
+    final Image image = await _decode(
+      bytes,
+      name: source.name,
+      cancellation: cancellation,
+      iconLimit: output.iconLimit,
+    );
     check();
     _checkTransparency(source, image);
+    if (output == .fvector) {
+      return _work(['fvector', image.bytes, image.width, image.height, settings.threshold], cancellation);
+    }
+    if (output == OutputFormat.pdf) return _work(['pdf', image.bytes, image.width, image.height], cancellation);
+    if (output.portable) return _work(['encode', image.bytes, image.width, image.height, output.name], cancellation);
     if (output.iconLimit != null) {
       return _work(['icon', image.bytes, image.width, image.height, output.name], cancellation);
     }
@@ -168,17 +201,32 @@ final class BrowserHost implements ConversionHost, PreviewHost {
 
   @override
   Future<Uint8List> preview(SourceFile source, Product? product) async {
-    final Image image = await _decode(product?.bytes ?? await source.read());
+    final Image image = await _decode(product?.bytes ?? await source.read(), name: product == null ? source.name : '');
     if (product == null) _checkTransparency(source, image);
     return thumbnail(image);
   }
 
   /// Detects the payload by signature for both the preview and conversion.
-  Future<Image> _decode(Uint8List bytes, {Completer<Never>? cancellation, int? iconLimit}) async {
+  Future<Image> _decode(Uint8List bytes, {required String name, Completer<Never>? cancellation, int? iconLimit}) async {
     checkBytes(bytes);
+    if (isCameraFile(name)) return developRaw(bytes);
+    if (isPdf(bytes)) return renderPdf(bytes, iconLimit: iconLimit);
+    if (isVectorProject(bytes)) {
+      final Product svg = await _work(['artwork', bytes, false], cancellation);
+      return _render(svg.bytes, iconLimit: iconLimit);
+    }
+    final bool project = isProject(bytes);
+    final bool xcf = isXcf(bytes, name);
     final ImageFormat? format = rasterFormat(bytes);
-    if (isPhotoshop(bytes) || usesPortableDecoder(format)) {
-      final Product result = await _work(['decode', bytes], cancellation);
+    if (project || xcf || isPhotoshop(bytes) || usesPortableDecoder(format)) {
+      final Product result = await _work([
+        project
+            ? 'focale'
+            : xcf
+            ? 'xcf'
+            : 'decode',
+        bytes,
+      ], cancellation);
       return Image.fromRgba(width: result.width, height: result.height, bytes: result.bytes, copy: false);
     }
     if (format == null) {

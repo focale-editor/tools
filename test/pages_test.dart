@@ -118,7 +118,7 @@ void main() {
   });
 
   test('unknown extensions, unsupported outputs and unsafe route keys are rejected', () {
-    for (final String slug in ['png-to-png', 'xyz-to-jpg', 'jpg-to-psd', '../heic-to-jpg', 'png-to-svg/..']) {
+    for (final String slug in ['png-to-png', 'xyz-to-jpg', 'jpg-to-ai', '../heic-to-jpg', 'png-to-svg/..']) {
       expect(() => parseGuide(slug), throwsFormatException);
     }
   });

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/limits.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
@@ -113,7 +114,9 @@ void main() {
         expect(image.bytes.take(4), pixel, reason: 'the source stays untouched');
       }
     });
-    for (final OutputFormat format in OutputFormat.values.where((f) => !f.vector && f.iconLimit == null)) {
+    for (final OutputFormat format in OutputFormat.values.where(
+      (f) => f != OutputFormat.pdf && !f.vector && !f.portable && f.iconLimit == null,
+    )) {
       test('round trip ${format.label}', () async {
         final Image image = Image(width: 64, height: 48);
         image.setPixelRgba(0, 0, 180, 120, 23, 255);

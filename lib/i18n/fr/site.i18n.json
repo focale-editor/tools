@@ -18,7 +18,7 @@
     "popular": "Conversions populaires",
     "input": "Entrée",
     "output": "Sortie",
-    "details": "Limite de 24 mégapixels. Les images sont exportées en 8 bits, sans métadonnées. Seule la première image des animations est convertie. Les fichiers PSD et PSB nécessitent une image fusionnée. Le passage entre SVG et SVGZ conserve le contenu du document. La vectorisation des autres images est monochrome.",
+    "details": "Limite de 24 mégapixels. Les images sont converties en 8 bits, sans métadonnées. GIF, APNG et WebP peuvent conserver l’animation. Seule la première page des PDF et des AI compatibles PDF est lue. La prise en charge des documents à calques et des projets Focale est partielle. Le passage entre SVG et SVGZ conserve le contenu du document.",
     "discover": "Découvrir Focale",
     "licenses": "Licences et sources",
     "language": "Langue",
@@ -27,7 +27,7 @@
   "guides(map)": {
     "heic-to-jpg": "Ouvrez vos photos de téléphone sur davantage d’appareils.",
     "png-to-webp": "Ajustez la compression pour le Web tout en conservant les zones transparentes.",
-    "psd-to-png": "Extrayez l’image fusionnée d’un fichier Photoshop. Les calques restent dans l’original.",
+    "psd-to-png": "Convertissez un fichier Photoshop en PNG en conservant les calques dans l’original.",
     "svg-to-png": "Exportez l’illustration à sa taille d’origine avec les polices disponibles dans votre navigateur.",
     "png-to-svg": "Vectorisez un logo ou un dessin en tracés noirs modifiables. Réglez le seuil avant l’export.",
     "jxl-to-png": "Ouvrez un JPEG XL dans davantage d’applications.",

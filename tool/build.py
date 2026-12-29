@@ -77,6 +77,33 @@ def fallback_fonts(offline):
             shutil.copyfile(cache / name, target)
 
 
+def document_assets(offline):
+    """Ship PDF.js and its fonts, tables and decoders on the same origin."""
+    # Install from the lockfile without replacing local test tools.
+    stage = ROOT / "build/pdfjs"
+    stage.mkdir(exist_ok=True)
+    for name in ("package.json", "package-lock.json"):
+        shutil.copyfile(ROOT / name, stage / name)
+    subprocess.run(
+        ["npm", "ci", "--no-audit", "--no-fund", "--ignore-scripts",
+         "--omit=optional", *(["--offline"] if offline else [])],
+        cwd=stage, check=True,
+    )
+    source = stage / "node_modules/pdfjs-dist"
+    target = OUT / "pdfjs"
+    target.mkdir(exist_ok=True)
+    for name in ("pdf", "pdf.worker"):
+        shutil.copyfile(source / "build" / f"{name}.min.mjs", target / f"{name}.mjs")
+    for folder in ("cmaps", "standard_fonts", "iccs", "wasm"):
+        shutil.copytree(source / folder, target / folder, dirs_exist_ok=True)
+    shutil.copyfile(source / "LICENSE", OUT / "notices/pdfjs.txt")
+    uri = next(p["rootUri"] for p in package_config()["packages"] if p["name"] == "rawkit")
+    with (OUT / "notices/libraw.txt").open("w") as stream:
+        for path in sorted((local_path(uri) / "third_party/libraw").glob("*")):
+            if path.is_file():
+                stream.write(path.read_text(encoding="utf-8") + "\n")
+
+
 def notices():
     """Bundle notices from the exact installed codec package."""
     packages = package_config()["packages"]
@@ -100,7 +127,7 @@ def main():
     """Use one release recipe for local previews and static hosting."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--offline", action="store_true", help="Use the local Pub cache"
+        "--offline", action="store_true", help="Use cached packages and fonts"
     )
     parser.add_argument("--editor-origin", default="https://web.focale-editor.app")
     parser.add_argument(
@@ -155,6 +182,7 @@ def main():
     )
     for path in OUT.glob("convert_worker.js.*"):
         path.unlink()
+    document_assets(args.offline)
     fallback_fonts(args.offline)
     notices()
 

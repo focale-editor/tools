@@ -18,7 +18,7 @@
     "popular": "热门转换",
     "input": "输入",
     "output": "输出",
-    "details": "图片最多可含 2400 万像素。导出为不含元数据的 8 位图片。动画仅转换第一帧。PSD 和 PSB 文件需包含已保存的合并图像。在 SVG 和 SVGZ 之间转换时会保留文档内容。其他图片会转换为单色矢量图。",
+    "details": "上限为 2400 万像素。图像转换为不含元数据的 8 位图像。GIF、APNG 和 WebP 可保留动画。PDF 和兼容 PDF 的 AI 文件仅读取第一页。部分支持多图层文档和 Focale 项目。SVG 和 SVGZ 互转时保留原始内容。",
     "discover": "了解 Focale",
     "licenses": "许可证与源代码",
     "language": "语言",
@@ -27,7 +27,7 @@
   "guides(map)": {
     "heic-to-jpg": "让更多设备能够打开手机拍摄的照片。",
     "png-to-webp": "调整压缩质量以便在网页上发布，同时保留透明区域。",
-    "psd-to-png": "提取 Photoshop 文件中保存的合并图像。原文件中的图层保持不变。",
+    "psd-to-png": "将 Photoshop 文件转换为 PNG，原文件中的图层保持不变。",
     "svg-to-png": "使用浏览器中可用的字体，按原始尺寸导出插图。",
     "png-to-svg": "将标志或线稿转换为可编辑的黑色路径。导出前可调整阈值。",
     "jxl-to-png": "让更多应用能够打开 JPEG XL 图片。",

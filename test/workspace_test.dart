@@ -122,6 +122,11 @@ void main() {
       queue.add([file]);
       await tester.pumpAndSettle();
       expect(find.text(t.converter.previewLimit(size: t.converter.size(value: 8))), findsOneWidget);
+      queue.inspected(file, {SourceFeature.photoshopLayers});
+      await tester.pumpAndSettle();
+      expect(find.text(t.converter.photoshopLayers), findsOneWidget);
+      expect(find.text(t.converter.photoshop), findsNothing);
+      expect(find.text(t.converter.missingComposite), findsNothing);
       queue.inspected(file, {SourceFeature.photoshop, SourceFeature.missingComposite});
       await tester.pumpAndSettle();
       expect(find.text(t.converter.missingComposite), findsOneWidget);

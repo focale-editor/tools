@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_convert/application/batch.dart';
 import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/inspection.dart';
-import 'package:focale_convert/conversion/portable.dart';
+import 'package:focale_convert/conversion/limits.dart';
 import 'package:test/test.dart';
 
 /// Builds a lazy file for queue tests.
