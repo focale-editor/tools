@@ -160,7 +160,8 @@ async function check(browser) {
     assert.ok(archive.includes("signature-002.pdf"));
     await press("Retour");
     await select("Disposition", "Mini-zine · 8 pages");
-    assert.equal(await button("Verso").count(), 0);
+    // The select popup can close one frame before Flutter updates the preview controls.
+    await button("Verso").waitFor({ state: "detached", timeout: 5000 });
     const zines = await download("Télécharger le PDF", "second-booklet.pdf", 2);
     assert.ok(zines.includes("-1 0 0 -1"));
     const preferences = await page.evaluate(() => localStorage.getItem("focale-booklet.print.v1"));
