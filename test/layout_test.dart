@@ -1,9 +1,10 @@
 import 'package:focale_booklet/domain/booklet.dart';
 import 'package:test/test.dart';
 
-/// Gets both visible slots in physical printing order.
+/// Gets all visible slots in physical printing order.
 List<int?> slots(List<Face> faces) => [
-  for (final Face face in faces) ...[face.left, face.right],
+  for (final Face face in faces)
+    for (final Cell cell in face.cells) cell.number,
 ];
 
 void main() {

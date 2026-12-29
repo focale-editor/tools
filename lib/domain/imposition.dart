@@ -15,12 +15,6 @@ final class Face {
   /// Creates an immutable side.
   Face(Iterable<Cell> cells, {this.back = false}) : cells = List.unmodifiable(cells);
 
-  /// First logical page on a two-up side.
-  int? get left => cells.first.number;
-
-  /// Second logical page on a two-up side.
-  int? get right => cells.length > 1 ? cells[1].number : null;
-
   /// The signature identifier used when separating print jobs.
   int get signature => cells.first.signature;
 }

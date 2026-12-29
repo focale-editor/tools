@@ -43,8 +43,7 @@ Uint8List _render(List<Object?> args, Map<int, PdfBooklet> documents) {
   final Output pass = Output.values.byName(args[3] as String);
   final int? index = args[4] as int?;
   if (args[1] == 'proof') {
-    final PdfBooklet sample = PdfBooklet(proof(layout.proofPages));
-    return sample.export(layout.copyWith(signature: 0, split: false, numbered: false), output: pass, preview: index);
+    return PdfBooklet(proof(layout.proofPages)).export(layout, output: pass, preview: index);
   }
   final List<Section> sections = [
     for (final List<Object?> row in (args[5] as List).cast<List<Object?>>())

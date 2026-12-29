@@ -37,9 +37,16 @@ final class PdfBooklet {
   );
 
   /// Warn when content outside the page streams may have a visible appearance.
+  /// Links are common and print nothing of their own.
   bool get hasAnnotations => pages.any((page) {
     final PdfValue entries = source.resolve(page.dictionary['Annots'] ?? const PdfNull());
-    return entries is PdfArray && entries.values.isNotEmpty;
+    if (entries is! PdfArray) return false;
+    return entries.values.any((entry) {
+      final PdfValue annotation = source.resolve(entry);
+      if (annotation is! PdfDictionary) return false;
+      final PdfValue subtype = source.resolve(annotation['Subtype'] ?? const PdfNull());
+      return subtype is! PdfName || subtype.value != 'Link';
+    });
   });
 
   /// Encodes the selected print pass or just one of its sides for the preview.

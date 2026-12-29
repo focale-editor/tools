@@ -63,8 +63,12 @@ final class BrowserHost implements Host {
   /// Awaiting replies, including those cancelled on replacement.
   final Map<int, Completer<List<JSAny?>>> _pending = {};
 
+  /// Informed when the worker stops unexpectedly.
+  late final SourceController _controller;
+
   /// Attaches once when Flutter starts.
   void listen(SourceController controller) {
+    _controller = controller;
     _attach(
       ((JSArray<web.File> selection) {
         final List<web.File> files = selection.toDart;
@@ -109,6 +113,13 @@ final class BrowserHost implements Host {
   @override
   void discard(int id) => _worker?.postMessage([0, 'discard', id].jsify());
 
+  /// Releases a crashed or stalled worker together with its documents.
+  void _stop(web.Worker worker) {
+    if (worker != _worker) return;
+    close();
+    _controller.lose();
+  }
+
   /// Installs the message handlers once for the lifetime of a collection.
   void _start() {
     final web.Worker worker = _worker = web.Worker('booklet_worker.js'.toJS);
@@ -121,9 +132,7 @@ final class BrowserHost implements Host {
         pending?.complete(result);
       }
     }).toJS;
-    worker.onerror = ((web.Event event) {
-      if (worker == _worker) close();
-    }).toJS;
+    worker.onerror = ((web.Event event) => _stop(worker)).toJS;
   }
 
   @override
@@ -142,7 +151,7 @@ final class BrowserHost implements Host {
       worker.postMessage([id, ...message].jsify(), [if (transfer != null) transfer.buffer.toJS].toJS);
       return await pending.future.timeout(const Duration(seconds: 90));
     } on TimeoutException {
-      if (worker == _worker) close();
+      _stop(worker);
       rethrow;
     } finally {
       _pending.remove(id);

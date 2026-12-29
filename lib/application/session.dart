@@ -166,6 +166,9 @@ final planProvider = Provider<Plan?>((ref) {
   return source?.info == null ? null : Plan(ref.watch(settingsProvider), source!);
 });
 
+/// The same PDF would fail again, so show the error instead of rendering in a loop.
+Duration? _never(int count, Object error) => null;
+
 /// Coalesces rapid page changes and drops superseded previews.
 final previewProvider = FutureProvider.autoDispose<Uint8List?>((ref) async {
   final Plan? plan = ref.watch(planProvider);
@@ -173,11 +176,12 @@ final previewProvider = FutureProvider.autoDispose<Uint8List?>((ref) async {
   await Future<void>.delayed(const Duration(milliseconds: 120));
   if (!ref.mounted) return null;
   return ref.read(hostProvider).preview(plan.job, plan.index);
-});
+}, retry: _never);
 
 /// Fetches only the visible row of source thumbnails.
 final thumbnailsProvider = FutureProvider.autoDispose.family<Uint8List, (int, int)>(
   (ref, key) => ref.read(hostProvider).thumbnails(key.$1, key.$2),
+  retry: _never,
 );
 
 /// Tracks a download independently of the visible side.

@@ -31,6 +31,7 @@
   "invalid": "Confira papel, margens, deslocamentos e escala (10–300%).",
   "previewError": "Prévia indisponível",
   "failed": "Escolha PDFs legíveis e sem criptografia. Até 20 arquivos, 64 MiB e 1.000 páginas no total.",
+  "lost": "O processamento foi interrompido e seus PDFs foram fechados. Abra-os novamente.",
   "exportError": "Não foi possível criar o PDF. Tente um documento menor.",
   "annotations": "Anotações e campos de formulário são omitidos.",
   "pages": "Páginas · {n}",

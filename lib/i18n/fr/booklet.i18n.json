@@ -31,6 +31,7 @@
   "invalid": "Vérifiez le papier, les marges, les décalages et l’échelle (10 à 300 %).",
   "previewError": "Aperçu indisponible",
   "failed": "Choisissez des PDF lisibles et non chiffrés. Maximum de 20 fichiers, 64 Mio et 1 000 pages au total.",
+  "lost": "Le traitement s’est interrompu et vos PDF ont été fermés. Ouvrez-les à nouveau.",
   "exportError": "Impossible de créer le PDF. Essayez un document plus petit.",
   "annotations": "Les annotations et les champs de formulaire sont exclus.",
   "pages": "Pages · {n}",

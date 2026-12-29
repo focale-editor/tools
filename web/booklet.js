@@ -9,13 +9,17 @@ document.getElementById("example").addEventListener("click", async () => {
   }
 });
 
+// Starting a worker takes longer than rendering most sides, so keep a single one.
+let renderer;
+
 // Render only the selected imposed side. Never insert PDF markup into the DOM.
 window.bookletHost.render = async (data) => {
   const base = new URL("pdfjs/", document.baseURI);
   const pdf = await import(new URL("pdf.min.mjs", base));
   pdf.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", base).href;
+  renderer ??= new pdf.PDFWorker();
   const task = pdf.getDocument({
-    data, isEvalSupported: false, useSystemFonts: false, enableXfa: false,
+    data, worker: renderer, isEvalSupported: false, useSystemFonts: false, enableXfa: false,
     cMapUrl: new URL("cmaps/", base).href, cMapPacked: true,
     standardFontDataUrl: new URL("standard_fonts/", base).href,
     wasmUrl: new URL("wasm/", base).href,

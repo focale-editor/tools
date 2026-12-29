@@ -31,6 +31,7 @@
   "invalid": "Revise el papel, los márgenes, los desplazamientos y la escala (10–300 %).",
   "previewError": "Vista previa no disponible",
   "failed": "Elija PDF legibles sin cifrar. Máximo de 20 archivos, 64 MiB y 1000 páginas en total.",
+  "lost": "El procesamiento se interrumpió y sus PDF se cerraron. Vuelva a abrirlos.",
   "exportError": "No se pudo crear el PDF. Pruebe con un documento más pequeño.",
   "annotations": "Se omiten las anotaciones y los campos de formulario.",
   "pages": "Páginas · {n}",

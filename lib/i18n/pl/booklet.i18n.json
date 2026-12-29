@@ -31,6 +31,7 @@
   "invalid": "Sprawdź papier, marginesy, przesunięcia i skalę (10–300%).",
   "previewError": "Podgląd niedostępny",
   "failed": "Wybierz czytelne, niezaszyfrowane pliki PDF. Łącznie do 20 plików, 64 MiB i 1000 stron.",
+  "lost": "Przetwarzanie zostało przerwane, a pliki PDF zamknięte. Otwórz je ponownie.",
   "exportError": "Nie udało się utworzyć PDF. Spróbuj z mniejszym dokumentem.",
   "annotations": "Adnotacje i pola formularzy są pomijane.",
   "pages": "Strony · {n}",

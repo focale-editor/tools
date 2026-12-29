@@ -33,7 +33,14 @@ final class _Host implements Host {
   final List<int> discarded = [];
 
   @override
-  Future<Uint8List> thumbnails(int id, int start) async => throw const FormatException();
+  Future<Uint8List> thumbnails(int id, int start) async {
+    renders++;
+    throw const FormatException();
+  }
+
+  /// Number of previews and thumbnails requested, all of which fail.
+  int renders = 0;
+
   @override
   void fit(int minimumHeight) {}
   @override
@@ -43,7 +50,11 @@ final class _Host implements Host {
   }
 
   @override
-  Future<Uint8List> preview(Job job, int index) async => Uint8List(0);
+  Future<Uint8List> preview(Job job, int index) async {
+    renders++;
+    throw const FormatException();
+  }
+
   @override
   Future<void> save(String name, Job job, Output output) async {
     downloads.add((name, output, job.proof));
@@ -65,7 +76,7 @@ void main() {
   });
 
   test('invalid size is rejected before the first byte is read', () async {
-    await controller.select(name: 'large.pdf', size: maxBytes + 1, read: () => fail('must not read'));
+    await controller.add([(name: 'large.pdf', size: maxBytes + 1, read: () => fail('must not read'))]);
     expect(container.read(sourceProvider)!.failed, isTrue);
     expect(host.opened, 0);
     controller.close();
@@ -73,8 +84,9 @@ void main() {
   });
   test('closing or replacing a pending selection discards stale results', () async {
     final Completer<Uint8List> reader = Completer();
-    final Future<void> pending = controller.select(name: 'first.pdf', size: 10, read: () => reader.future);
-    await controller.select(name: 'last.pdf', size: 2, read: () async => Uint8List(2));
+    final Future<void> pending = controller.add([(name: 'first.pdf', size: 10, read: () => reader.future)]);
+    controller.close();
+    await controller.add([(name: 'last.pdf', size: 2, read: () async => Uint8List(2))]);
     reader.complete(Uint8List(10));
     await pending;
     expect(container.read(sourceProvider)!.name, 'last.pdf');
@@ -82,7 +94,7 @@ void main() {
     expect(host.visible, isTrue);
   });
   test('proof resets sheet navigation, manual rotation only affects manual jobs', () async {
-    await controller.select(name: 'note.PDF', size: 2, read: () async => Uint8List(2));
+    await controller.add([(name: 'note.PDF', size: 2, read: () async => Uint8List(2))]);
     final SettingsController prefs = container.read(settingsProvider.notifier);
     final ExportController export = container.read(exportProvider.notifier);
     final Layout paper = container.read(settingsProvider).layout;
@@ -104,13 +116,14 @@ void main() {
     ]);
   });
   test('duplicate clicks and stale download failures do not affect a replacement', () async {
-    await controller.select(name: 'old.pdf', size: 2, read: () async => Uint8List(2));
+    await controller.add([(name: 'old.pdf', size: 2, read: () async => Uint8List(2))]);
     final ExportController export = container.read(exportProvider.notifier);
     host.wait = Completer();
     final Future<void> job = export.download(.duplex);
     await export.download(.duplex);
     expect(host.downloads, hasLength(1));
-    await controller.select(name: 'replacement.pdf', size: 2, read: () async => Uint8List(2));
+    controller.close();
+    await controller.add([(name: 'replacement.pdf', size: 2, read: () async => Uint8List(2))]);
     host.wait!.completeError(StateError('Closed'));
     await job;
     expect(container.read(exportProvider).hasError, isFalse);
@@ -130,6 +143,33 @@ void main() {
     await controller.add(List.filled(20, pdf));
     expect(host.opened, 2);
     expect(container.read(sourceProvider)!.parts, hasLength(1));
+  });
+
+  test('a failed preview or thumbnail is reported without rendering again', () async {
+    await controller.add([(name: 'odd.pdf', size: 2, read: () async => Uint8List(2))]);
+    container.listen(previewProvider, (_, _) {});
+    container.listen(thumbnailsProvider((1, 0)), (_, _) {});
+    // Beyond the preview delay and the first automatic retry.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(container.read(previewProvider), isA<AsyncError<Uint8List?>>());
+    expect(container.read(thumbnailsProvider((1, 0))), isA<AsyncError<Uint8List>>());
+    expect(host.renders, 2);
+  });
+
+  test('losing the worker asks for the files again and ignores pending additions', () async {
+    final Picked pdf = (name: 'original.pdf', size: 4, read: () async => Uint8List(4));
+    await controller.add([pdf]);
+    final Completer<Uint8List> reader = Completer();
+    final Future<void> pending = controller.add([(name: 'next.pdf', size: 4, read: () => reader.future)]);
+    controller.lose();
+    reader.complete(Uint8List(4));
+    await pending;
+    expect(container.read(sourceProvider)!.lost, isTrue);
+    expect(container.read(sourceProvider)!.loading, isFalse);
+    expect(container.read(planProvider), isNull);
+    await controller.add([pdf]);
+    expect(container.read(sourceProvider)!.lost, isFalse);
+    expect(container.read(planProvider)!.valid, isTrue);
   });
 
   test('moving and removing duplicated PDF names retains the selected pages by identity', () async {

@@ -29,10 +29,10 @@ class Workspace extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: .min,
                     children: [
-                      if (file.failed) ...[
+                      if (file.failed || file.lost) ...[
                         Icon(FLucideIcons.fileWarning, size: 36, color: theme.colors.primary),
                         const SizedBox(height: 16),
-                        Text(t.booklet.failed, textAlign: .center),
+                        Text(file.lost ? t.booklet.lost : t.booklet.failed, textAlign: .center),
                       ] else
                         const FCircularProgress(),
                       const SizedBox(height: 20),

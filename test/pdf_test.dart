@@ -86,6 +86,18 @@ void main() {
     );
     final PdfBooklet source = PdfBooklet(modified);
     expect(source.hasAnnotations, isTrue);
+    final PdfDictionary link = PdfDictionary(values: {'Subtype': PdfName(value: 'Link')});
+    final PdfDocument linked = doc.copyWith(
+      objects: {
+        ...doc.objects,
+        first.reference!: first.dictionary.copyWith(
+          values: {
+            'Annots': PdfArray(values: [link]),
+          },
+        ),
+      },
+    );
+    expect(PdfBooklet(linked).hasAnnotations, isFalse);
     final PdfDocument output = codec.decode(source.export(const Layout()));
     expect(output.pages.first.dictionary['Annots'], isNull);
     expect(stream(output, 0, 'R'), 'BT /F 18 Tf (split) Tj ET');

@@ -58,8 +58,12 @@ final class Source {
   /// Last batch failed. Previously opened parts are retained.
   final bool failed;
 
+  /// The worker stopped and released the open documents.
+  final bool lost;
+
   /// Takes an immutable snapshot of the workspace.
-  Source(List<Part> parts, {this.loading = false, this.failed = false}) : parts = List.unmodifiable(parts);
+  Source(List<Part> parts, {this.loading = false, this.failed = false, this.lost = false})
+    : parts = List.unmodifiable(parts);
 
   /// The first file determines the download name.
   String get name => parts.first.name;
@@ -129,12 +133,6 @@ class SourceController extends Notifier<Source?> {
   @override
   Source? build() => null;
 
-  /// Replaces the book with a single input.
-  Future<void> select({required String name, required int size, required Future<Uint8List> Function() read}) {
-    close();
-    return add([(name: name, size: size, read: read)]);
-  }
-
   /// Commits a batch atomically, retaining earlier files if one new PDF fails.
   Future<void> add(List<Picked> files) async {
     if (files.isEmpty || state?.loading == true) return;
@@ -196,6 +194,15 @@ class SourceController extends Notifier<Source?> {
     if (parts.length == 1) return close();
     ref.read(hostProvider).discard(parts.removeAt(index).id);
     state = Source(parts);
+  }
+
+  /// Asks for the files again once the worker holding them has stopped.
+  ///
+  /// The first batch has nothing to lose, and [add] already reports its failure.
+  void lose() {
+    if (state == null || state!.parts.isEmpty) return;
+    _revision++;
+    state = Source(const [], lost: true);
   }
 
   /// Cancels pending work and returns to the static picker.

@@ -31,6 +31,7 @@
   "invalid": "Papier, Ränder, Versatz und Skalierung (10–300 %) prüfen.",
   "previewError": "Vorschau nicht verfügbar",
   "failed": "Lesbare, unverschlüsselte PDFs auswählen. Insgesamt höchstens 20 Dateien, 64 MiB und 1.000 Seiten.",
+  "lost": "Die Verarbeitung wurde unterbrochen und Ihre PDFs wurden geschlossen. Bitte öffnen Sie sie erneut.",
   "exportError": "PDF konnte nicht erstellt werden. Versuchen Sie eine kleinere Datei.",
   "annotations": "Anmerkungen und Formularfelder werden ausgelassen.",
   "pages": "Seiten · {n}",

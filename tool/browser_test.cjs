@@ -24,6 +24,13 @@ async function check(browser) {
   });
   // Track successful renders, without substituting a preview or bypassing the worker.
   await page.addInitScript(() => {
+    // Keep the PDF worker reachable to simulate a crash.
+    window.Worker = class extends Worker {
+      constructor(url, options) {
+        super(url, options);
+        if (String(url).includes("booklet_worker")) window.pdfWorker = this;
+      }
+    };
     document.addEventListener("DOMContentLoaded", () => {
       if (!window.bookletHost) return;
       const render = window.bookletHost.render;
@@ -167,6 +174,13 @@ async function check(browser) {
     const preferences = await page.evaluate(() => localStorage.getItem("focale-booklet.print.v1"));
     assert.equal(JSON.parse(preferences).mode, "zine");
     assert.doesNotMatch(preferences, /first|second|1-4|range|sections/);
+    await page.evaluate(() => window.pdfWorker.dispatchEvent(new ErrorEvent("error")));
+    await page.getByText(/vos PDF ont été fermés/).waitFor({ timeout: 5000 });
+    await press("Fermer le PDF");
+    await page.locator("#empty").waitFor();
+    const reopened = await page.evaluate(() => window.renders);
+    await page.setInputFiles("#input", "build/web/example.pdf");
+    await page.waitForFunction((n) => window.renders > n, reopened);
     assert.equal(await page.title(), title);
     assert.deepEqual(errors, []);
     console.log("Verified local previews, print preferences, merged PDFs, signatures, zines and downloads.");

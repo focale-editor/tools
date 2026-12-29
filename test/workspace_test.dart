@@ -44,9 +44,9 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final ProviderContainer container = ProviderContainer(overrides: [hostProvider.overrideWithValue(_Host())]);
       addTearDown(container.dispose);
-      await container
-          .read(sourceProvider.notifier)
-          .select(name: 'notes.pdf', size: 10, read: () async => Uint8List(10));
+      await container.read(sourceProvider.notifier).add([
+        (name: 'notes.pdf', size: 10, read: () async => Uint8List(10)),
+      ]);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -62,6 +62,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.booklet.sheet(n: 1, total: 5)), findsOneWidget);
       expect(find.text(t.booklet.blank), findsOneWidget);
+      expect(find.text(t.booklet.previewError), findsOneWidget);
       expect(find.text(t.booklet.annotations), findsOneWidget);
       await tester.tap(find.text(t.booklet.back));
       await tester.pumpAndSettle();
@@ -105,6 +106,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.booklet.advanced), findsOneWidget);
       expect(container.read(settingsProvider).layout.signature, 0);
+      container.read(sourceProvider.notifier).lose();
+      await tester.pumpAndSettle();
+      expect(find.text(t.booklet.lost), findsOneWidget);
     });
   }
 }

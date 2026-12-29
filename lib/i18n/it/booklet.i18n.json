@@ -31,6 +31,7 @@
   "invalid": "Controlli carta, margini, spostamenti e scala (10–300%).",
   "previewError": "Anteprima non disponibile",
   "failed": "Scelga PDF leggibili e non cifrati. Al massimo 20 file, 64 MiB e 1.000 pagine in totale.",
+  "lost": "L’elaborazione si è interrotta e i PDF sono stati chiusi. Li apra di nuovo.",
   "exportError": "Creazione del PDF non riuscita. Provi con un documento più piccolo.",
   "annotations": "Le annotazioni e i campi dei moduli vengono omessi.",
   "pages": "Pagine · {n}",
