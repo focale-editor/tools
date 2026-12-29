@@ -30,7 +30,11 @@
     "psd-to-png": "擷取 Photoshop 檔案中儲存的合併影像。原始檔案的圖層會保留。",
     "svg-to-png": "使用瀏覽器中可用的字型，依原始尺寸匯出插圖。",
     "png-to-svg": "將標誌或線稿轉換成可編輯的黑色路徑。匯出前可調整臨界值。",
-    "jxl-to-png": "讓更多應用程式能開啟 JPEG XL 圖片。第一個影格會以 8 位元色深匯出。"
+    "jxl-to-png": "讓更多應用程式能開啟 JPEG XL 圖片。第一個影格會以 8 位元色深匯出。",
+    "png-to-ico": "建立包含多種尺寸的 Windows 圖示，最大為 256 像素，並保留透明度。",
+    "ico-to-png": "從 Windows 圖示中擷取可讀取的最大影像並儲存為 PNG。",
+    "png-to-icns": "建立包含標準和 Retina 尺寸的 macOS 圖示，最大為 1024 像素。",
+    "icns-to-png": "從 macOS 圖示中擷取可讀取的最大影像並儲存為 PNG。"
   },
   "notices(map)": {
     "summary": "可在 GitHub 上查看 Focale Convert 的原始碼。",

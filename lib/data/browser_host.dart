@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:focale_convert/application/batch.dart';
@@ -9,7 +10,7 @@ import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
 import 'package:focale_convert/data/codec_worker.dart';
 import 'package:focale_convert/data/editor_handoff.dart';
-import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat;
+import 'package:imcodec/imcodec.dart' show Image, ImageFormat;
 import 'package:web/web.dart' as web;
 
 /// Connects the picker, paste and drop targets after the UI has initialized.
@@ -96,8 +97,11 @@ final class BrowserHost implements ConversionHost, PreviewHost {
     if (output.vector && !isPhotoshop(bytes) && rasterFormat(bytes) == null) {
       return _work(['svg', bytes, compress], cancellation);
     }
-    final Image image = await _decode(bytes, cancellation);
+    final Image image = await _decode(bytes, cancellation: cancellation, iconLimit: output.iconLimit);
     check();
+    if (output.iconLimit != null) {
+      return _work(['icon', image.bytes, image.width, image.height, output.name], cancellation);
+    }
     if (output.vector) {
       return _work(['trace', image.bytes, image.width, image.height, settings.threshold, compress], cancellation);
     }
@@ -114,33 +118,38 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   }
 
   /// Detects the payload by signature for both the preview and conversion.
-  Future<Image> _decode(Uint8List bytes, [Completer<Never>? cancellation]) async {
+  Future<Image> _decode(Uint8List bytes, {Completer<Never>? cancellation, int? iconLimit}) async {
     checkBytes(bytes);
     final ImageFormat? format = rasterFormat(bytes);
-    if (isPhotoshop(bytes) || format == ImageFormat.gif || format == ImageFormat.bmp || format == ImageFormat.tga) {
+    if (isPhotoshop(bytes) || usesPortableDecoder(format)) {
       final Product result = await _work(['decode', bytes], cancellation);
       return Image.fromRgba(width: result.width, height: result.height, bytes: result.bytes, copy: false);
     }
     if (format == null) {
       final Product svg = await _work(['size', bytes], cancellation);
-      return _render(svg.bytes);
+      return _render(svg.bytes, iconLimit: iconLimit);
     }
     await prepareCodecs();
     return decodeRaster(bytes, format);
   }
 
   /// Accepts SVG only as an image resource. Never inserts user markup into HTML.
-  Future<Image> _render(Uint8List svg) async {
+  Future<Image> _render(Uint8List svg, {int? iconLimit}) async {
     final web.Blob blob = web.Blob([svg.toJS].toJS, web.BlobPropertyBag(type: 'image/svg+xml'));
     final String url = web.URL.createObjectURL(blob);
     try {
       final web.HTMLImageElement image = web.HTMLImageElement()..src = url;
       await image.decode().toDart.timeout(const Duration(seconds: 15));
-      final int width = image.naturalWidth;
-      final int height = image.naturalHeight;
-      if (width <= 0 || height <= 0 || width * height > maxPixels || width > 16384 || height > 16384) {
+      final int w = image.naturalWidth;
+      final int h = image.naturalHeight;
+      if (w <= 0 || h <= 0 || w * h > maxPixels || w > 16384 || h > 16384) {
         throw Problem.unsupported;
       }
+      // Render scalable artwork at the icon's largest resolution, even when
+      // the SVG specifies e.g. 16 CSS pixels. Never upscale raster sources.
+      final double scale = iconLimit == null ? 1 : iconLimit / math.max(w, h);
+      final int width = math.max(1, (w * scale).round());
+      final int height = math.max(1, (h * scale).round());
       final web.HTMLCanvasElement canvas = web.HTMLCanvasElement()
         ..width = width
         ..height = height;

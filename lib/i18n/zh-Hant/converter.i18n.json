@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "在 Focale 編輯原圖",
-  "editError": "無法傳送檔案。請允許彈出式視窗並從 Focale 開啟檔案。"
+  "editError": "無法傳送檔案。請允許彈出式視窗並從 Focale 開啟檔案。",
+  "icon": "將最大為 {limit} 像素的多種尺寸儲存於同一個檔案，影像會在透明背景上置中。"
 }

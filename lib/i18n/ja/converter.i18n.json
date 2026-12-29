@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "元の画像を Focale で編集",
-  "editError": "転送できません。ポップアップを許可し、Focale からファイルを開いてください。"
+  "editError": "転送できません。ポップアップを許可し、Focale からファイルを開いてください。",
+  "icon": "最大 {limit} px までの各サイズを1つのファイルにまとめ、透明な背景の中央に画像を配置します。"
 }

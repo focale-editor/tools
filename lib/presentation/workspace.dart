@@ -294,7 +294,7 @@ class _Settings extends ConsumerWidget {
         : [
             if (psd) t.converter.photoshop,
             if (format == OutputFormat.jpg) t.converter.transparent,
-            t.converter.flatten,
+            if (format.iconLimit case final int limit) t.converter.icon(limit: limit) else t.converter.flatten,
           ].join(' ');
     return ColoredBox(
       color: theme.colors.muted,
@@ -312,7 +312,7 @@ class _Settings extends ConsumerWidget {
                     const SizedBox(height: 14),
                     LayoutBuilder(
                       builder: (context, bounds) {
-                        final int columns = bounds.maxWidth >= 300 ? 5 : 3;
+                        final int columns = bounds.maxWidth >= 300 ? 4 : 3;
                         return Wrap(
                           spacing: 6,
                           runSpacing: 6,

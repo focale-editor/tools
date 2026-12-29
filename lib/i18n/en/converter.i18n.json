@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Edit original in Focale",
-  "editError": "Transfer unavailable. Allow pop-ups and open the file from Focale."
+  "editError": "Transfer unavailable. Allow pop-ups and open the file from Focale.",
+  "icon": "Sizes up to {limit} px in one file. Artwork is centred on a transparent background."
 }

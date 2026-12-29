@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Editar o original no Focale",
-  "editError": "Transferência indisponível. Permita pop-ups e abra o arquivo no Focale."
+  "editError": "Transferência indisponível. Permita pop-ups e abra o arquivo no Focale.",
+  "icon": "Tamanhos de até {limit} px em um único arquivo. A imagem fica centralizada sobre um fundo transparente."
 }

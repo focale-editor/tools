@@ -30,7 +30,11 @@
     "psd-to-png": "Extrayez l’image fusionnée d’un fichier Photoshop. Les calques restent dans l’original.",
     "svg-to-png": "Exportez l’illustration à sa taille d’origine avec les polices disponibles dans votre navigateur.",
     "png-to-svg": "Vectorisez un logo ou un dessin en tracés noirs modifiables. Réglez le seuil avant l’export.",
-    "jxl-to-png": "Ouvrez un JPEG XL dans davantage d’applications. La première image sera exportée en couleurs 8 bits."
+    "jxl-to-png": "Ouvrez un JPEG XL dans davantage d’applications. La première image sera exportée en couleurs 8 bits.",
+    "png-to-ico": "Créez une icône Windows avec plusieurs tailles jusqu’à 256 px, en conservant la transparence.",
+    "ico-to-png": "Extrayez la plus grande image lisible de votre icône Windows en PNG.",
+    "png-to-icns": "Créez une icône macOS aux tailles standard et Retina, jusqu’à 1 024 px.",
+    "icns-to-png": "Récupérez la plus grande image lisible de votre icône macOS en PNG."
   },
   "notices(map)": {
     "summary": "Le code source de Focale Convert est disponible sur GitHub.",

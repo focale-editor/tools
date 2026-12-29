@@ -28,7 +28,13 @@ enum OutputFormat {
   svg('SVG'),
 
   /// Compressed editable vector document.
-  svgz('SVGZ');
+  svgz('SVGZ'),
+
+  /// Windows icon with bitmap and PNG representations.
+  ico('ICO', iconLimit: 256),
+
+  /// Apple icon with standard and Retina representations.
+  icns('ICNS', iconLimit: 1024);
 
   /// Human-readable format name.
   final String label;
@@ -36,8 +42,11 @@ enum OutputFormat {
   /// Whether this encoder accepts a lossy quality setting.
   final bool quality;
 
+  /// Maximum edge in pixels for a multi-resolution icon.
+  final int? iconLimit;
+
   /// Creates a format whose identifier doubles as the file extension.
-  const OutputFormat(this.label, {this.quality = false});
+  const OutputFormat(this.label, {this.quality = false, this.iconLimit});
 
   /// Short name shown in the compact format grid and format list.
   String get shortLabel => this == jxl ? 'JXL' : label;

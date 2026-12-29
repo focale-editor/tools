@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Modifica l’originale in Focale",
-  "editError": "Trasferimento non disponibile. Consenti le finestre a comparsa e apri il file da Focale."
+  "editError": "Trasferimento non disponibile. Consenti le finestre a comparsa e apri il file da Focale.",
+  "icon": "Più dimensioni fino a {limit} px in un solo file. L’immagine viene centrata su uno sfondo trasparente."
 }

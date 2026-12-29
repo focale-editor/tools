@@ -45,6 +45,7 @@
 | Format | Read | Write |
 | --- | :---: | :---: |
 | PNG, JPEG, WebP, AVIF, HEIC, JPEG XL, TIFF, QOI | ✓ | ✓ |
+| ICO, ICNS | ✓ | ✓ |
 | SVG, SVGZ | ✓ | ✓ |
 | PSD, PSB | ✓ | |
 | GIF, BMP, TGA, OpenEXR | ✓ | |
@@ -53,6 +54,11 @@ Focale Convert targets screen images. Keep your originals, and note that:
 
 - Pictures are exported in 8 bits, without metadata or colour profiles. Only one
   frame of an animation is converted. Transparent areas become white in JPEG.
+- ICO and ICNS imports use the largest supported image. Exports keep the
+  aspect ratio and centre the artwork on transparent squares. A single file
+  contains standard sizes up to 256 px for ICO or 1024 px for ICNS. Raster
+  artwork is never enlarged. ICNS images stored solely as JPEG 2000 are
+  unsupported.
 - PSD and PSB files need the merged image saved by Photoshop.
 - SVG files without absolute dimensions take their size from the `viewBox`, with
   a longest side between 512 and 4096 pixels.

@@ -133,6 +133,36 @@ async function check(browser, directory) {
     await file.saveAs(location);
     return location;
   }
+  async function checkOriginal(file, size) {
+    await button("Modifier l’original dans Focale").waitFor();
+    if (!editorOrigin) return;
+    const [editor] = await Promise.all([
+      page.waitForEvent("popup"),
+      press("Modifier l’original dans Focale"),
+    ]);
+    await editor.waitForURL(editorOrigin + "/", { timeout: 60000 });
+    await editor.waitForFunction(async ({ name, size }) => {
+      const root = await navigator.storage.getDirectory();
+      try {
+        const store = await root.getDirectoryHandle("focale");
+        const docs = await store.getDirectoryHandle("documents");
+        for await (const dir of docs.values()) {
+          for await (const entry of dir.values()) {
+            if (
+              entry.kind === "file" &&
+              entry.name === name &&
+              (await entry.getFile()).size === size
+            )
+              return true;
+          }
+        }
+      } catch (error) {
+        if (error.name !== "NotFoundError") throw error;
+      }
+      return false;
+    }, { name: path.basename(file), size });
+    await editor.close();
+  }
   const huge = '<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"/>';
   await open("svg-to-png/", { ...source, buffer: Buffer.from(huge) });
   await press("Convertir");
@@ -175,34 +205,7 @@ async function check(browser, directory) {
   assert.match(vector, /<path /);
   assert.doesNotMatch(vector, /<image/);
   assert.equal(vector.match(/M/g).length, 2);
-  if (editorOrigin) {
-    const [editor] = await Promise.all([
-      page.waitForEvent("popup"),
-      press("Modifier l’original dans Focale"),
-    ]);
-    await editor.waitForURL(editorOrigin + "/", { timeout: 60000 });
-    await editor.waitForFunction(async (size) => {
-      const root = await navigator.storage.getDirectory();
-      try {
-        const store = await root.getDirectoryHandle("focale");
-        const docs = await store.getDirectoryHandle("documents");
-        for await (const dir of docs.values()) {
-          for await (const entry of dir.values()) {
-            if (
-              entry.kind === "file" &&
-              entry.name === "mark.png" &&
-              (await entry.getFile()).size === size
-            )
-              return true;
-          }
-        }
-      } catch (error) {
-        if (error.name !== "NotFoundError") throw error;
-      }
-      return false;
-    }, data.length);
-    await editor.close();
-  }
+  await checkOriginal(png, data.length);
   const outputs = [];
   for (const name of ["HEIC", "AVIF", "WebP", "JXL", "TIFF", "QOI", "SVGZ"]) {
     await press(name);
@@ -220,6 +223,34 @@ async function check(browser, directory) {
   await page.locator("#workspace").scrollIntoViewIfNeeded();
   const jpg = await fs.readFile(await download());
   assert.equal(jpg.readUInt16BE(0), 0xffd8);
+  // Check real multi-size containers in both directions. The original drawing
+  // is vector artwork, so its declared CSS width must not cap icon resolution.
+  for (const [extension, size] of [["ico", 256], ["icns", 1024]]) {
+    await open(`png-to-${extension}/`, source);
+    const file = await download();
+    assert.equal(path.extname(file), "." + extension);
+    const encoded = await fs.readFile(file);
+    if (extension === "ico") {
+      assert.equal(encoded.readUInt16LE(2), 1);
+      assert.equal(encoded.readUInt16LE(4), 7);
+      assert.equal(encoded[6 + 16 * 6], 0);
+    } else {
+      assert.equal(encoded.toString("ascii", 0, 4), "icns");
+      assert.equal(encoded.readUInt32BE(4), encoded.length);
+      assert.ok(encoded.includes("ic10"));
+    }
+    await open(`${extension}-to-png/`, file);
+    const decoded = await fs.readFile(await download());
+    assert.equal(decoded.readUInt32BE(16), size);
+    assert.equal(decoded.readUInt32BE(20), size);
+    await checkOriginal(file, encoded.length);
+    await open(`png-to-${extension}/`, { name: "original.png", mimeType: "image/png", buffer: data });
+    const raster = await download();
+    await open(`${extension}-to-png/`, raster);
+    const roundTrip = await fs.readFile(await download());
+    assert.equal(roundTrip.readUInt32BE(16), 128);
+    assert.equal(roundTrip.readUInt32BE(20), 128);
+  }
   assert.deepEqual(errors, []);
 }
 

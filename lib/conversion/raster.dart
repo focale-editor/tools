@@ -88,6 +88,7 @@ Future<Uint8List> encodeRaster(img.Image image, {required OutputFormat format, i
     .qoi => const img.NativeQoiEncoder(
       maxOutputBytes: maxOutputBytes,
     ).createRequest(image, const img.QoiEncodeOptions()),
+    .ico || .icns => throw ArgumentError('Use encodeIcon for icon output'),
     .svg || .svgz => throw ArgumentError('Use tracePicture for vector output'),
   };
   return (await backend.executeAsync(request)).bytes;

@@ -24,5 +24,6 @@
   "size": "{value} Mio",
   "small": "{value} Kio",
   "edit": "Modifier l’original dans Focale",
-  "editError": "Transfert indisponible. Autorisez les fenêtres et ouvrez le fichier depuis Focale."
+  "editError": "Transfert indisponible. Autorisez les fenêtres et ouvrez le fichier depuis Focale.",
+  "icon": "Tailles jusqu’à {limit} px dans un seul fichier. L’image est centrée sur un fond transparent."
 }

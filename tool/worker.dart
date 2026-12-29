@@ -2,8 +2,9 @@ import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/portable.dart';
-import 'package:imcodec_native/imcodec_native.dart' show Image;
+import 'package:imcodec/imcodec.dart' show Image;
 import 'package:web/web.dart' as web;
 
 /// Runs one portable operation per dedicated worker. No DOM is available here.
@@ -37,8 +38,10 @@ void main() {
       return (transcodeSvg(source, compressed: args[2] as bool), 0, 0);
     case 'size':
       return (sizeSvg(source), 0, 0);
+    case 'icon':
     case 'trace':
       final Image image = Image.fromRgba(bytes: source, width: args[2] as int, height: args[3] as int, copy: false);
+      if (args.first == 'icon') return encodeIcon(image, OutputFormat.values.byName(args[4] as String));
       return (tracePicture(image, threshold: args[4] as int, compressed: args[5] as bool), image.width, image.height);
     case 'decode':
       final Image image = decodePortable(source);

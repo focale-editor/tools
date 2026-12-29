@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Original in Focale bearbeiten",
-  "editError": "Übertragung nicht möglich. Erlauben Sie Pop-ups und öffnen Sie die Datei in Focale."
+  "editError": "Übertragung nicht möglich. Erlauben Sie Pop-ups und öffnen Sie die Datei in Focale.",
+  "icon": "Größen bis {limit} px in einer Datei. Das Bild wird auf transparentem Hintergrund zentriert."
 }

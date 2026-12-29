@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:imcodec_native/imcodec_native.dart' as img;
+import 'package:imcodec/imcodec.dart' as img;
 
 /// Creates a bounded display copy, keeping the original straight-alpha samples
 /// separate from any image passed to a platform preview widget.

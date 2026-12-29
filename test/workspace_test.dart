@@ -55,6 +55,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(t.converter.quality), findsOneWidget);
+      for (final (String name, int limit) in [('ICO', 256), ('ICNS', 1024)]) {
+        await tester.tap(find.text(name));
+        await tester.pumpAndSettle();
+        expect(find.text(t.converter.icon(limit: limit)), findsOneWidget);
+        expect(find.text(t.converter.quality), findsNothing);
+      }
       await tester.tap(find.text('SVG'));
       await tester.pumpAndSettle();
       expect(find.text(t.converter.threshold), findsOneWidget);

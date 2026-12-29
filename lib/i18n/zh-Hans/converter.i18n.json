@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "在 Focale 中编辑原图",
-  "editError": "无法传递文件。请允许弹出窗口并从 Focale 打开文件。"
+  "editError": "无法传递文件。请允许弹出窗口并从 Focale 打开文件。",
+  "icon": "将最大为 {limit} 像素的多种尺寸保存在一个文件中。图像在透明背景上居中显示。"
 }

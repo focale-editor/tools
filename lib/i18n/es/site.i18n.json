@@ -30,7 +30,11 @@
     "psd-to-png": "Extrae la imagen combinada guardada en el archivo de Photoshop. Las capas se mantienen en el original.",
     "svg-to-png": "Exporta la ilustración a su tamaño original con las fuentes disponibles en el navegador.",
     "png-to-svg": "Convierte un logotipo o un dibujo de líneas en trazados negros editables. Ajusta el umbral antes de exportar.",
-    "jxl-to-png": "Abre archivos JPEG XL en más aplicaciones. El primer fotograma se exporta en 8 bits."
+    "jxl-to-png": "Abre archivos JPEG XL en más aplicaciones. El primer fotograma se exporta en 8 bits.",
+    "png-to-ico": "Crea un icono de Windows en varios tamaños de hasta 256 px y conserva la transparencia.",
+    "ico-to-png": "Extrae como PNG la imagen legible de mayor tamaño del icono de Windows.",
+    "png-to-icns": "Crea un icono de macOS en tamaños estándar y Retina de hasta 1024 px.",
+    "icns-to-png": "Extrae como PNG la imagen legible de mayor tamaño del icono de macOS."
   },
   "notices(map)": {
     "summary": "El código fuente de Focale Convert está disponible en GitHub.",

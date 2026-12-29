@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/shared/pixel_outline.dart';
-import 'package:imcodec_native/imcodec_native.dart' as img;
+import 'package:imcodec/imcodec.dart' as img;
 import 'package:psdkit/psdkit.dart';
 import 'package:svgkit/svgkit.dart';
 
@@ -23,6 +24,30 @@ void checkBytes(Uint8List bytes) {
 /// Whether the input carries the Photoshop file signature.
 bool isPhotoshop(Uint8List input) => input.length >= 4 && ByteData.sublistView(input).getUint32(0) == 0x38425053;
 
+/// Options for formats the portable worker can decode without native codecs.
+const Map<img.ImageFormat, img.RasterDecodeOptions> _portableOptions = {
+  img.ImageFormat.gif: img.GifDecodeOptions(maxPixels: maxPixels),
+  img.ImageFormat.bmp: img.BmpDecodeOptions(maxPixels: maxPixels),
+  img.ImageFormat.tga: img.TgaDecodeOptions(maxPixels: maxPixels),
+  img.ImageFormat.ico: img.RasterDecodeOptions(maxPixels: maxPixels),
+  img.ImageFormat.icns: img.RasterDecodeOptions(maxPixels: maxPixels),
+};
+
+/// Whether to send a raster to the portable worker.
+bool usesPortableDecoder(img.ImageFormat? format) => _portableOptions.containsKey(format);
+
+/// Builds an icon in the portable worker and reports its largest stored size.
+(Uint8List, int, int) encodeIcon(img.Image image, OutputFormat format) {
+  if (image.width * image.height > maxPixels) throw const FormatException('Too many pixels');
+  final Uint8List bytes = switch (format) {
+    .ico => img.encodeIco(image),
+    .icns => img.encodeIcns(image),
+    _ => throw ArgumentError.value(format, 'format', 'Expected an icon format'),
+  };
+  final img.DecodedImageMetadata metadata = img.inspectImage(bytes)!;
+  return (bytes, metadata.width, metadata.height);
+}
+
 /// Decodes a stored composite or a portable raster on the calling thread.
 img.Image decodePortable(Uint8List bytes) {
   checkBytes(bytes);
@@ -40,12 +65,10 @@ img.Image decodePortable(Uint8List bytes) {
     final PsdRgbaImage merged = PsdPixels.decodeMerged(document);
     return img.Image.fromRgba(width: merged.width, height: merged.height, bytes: merged.bytes, copy: false);
   }
-  return switch (img.ImageFormat.sniff(bytes)) {
-    img.ImageFormat.gif => img.decodeGif(bytes, options: const img.GifDecodeOptions(maxPixels: maxPixels)),
-    img.ImageFormat.bmp => img.decodeBmp(bytes, options: const img.BmpDecodeOptions(maxPixels: maxPixels)),
-    img.ImageFormat.tga => img.decodeTga(bytes, options: const img.TgaDecodeOptions(maxPixels: maxPixels)),
-    _ => throw const FormatException('Unsupported image'),
-  };
+  final img.ImageFormat? format = img.ImageFormat.sniff(bytes);
+  final img.RasterDecodeOptions? options = _portableOptions[format];
+  if (format == null || options == null) throw const FormatException('Unsupported image');
+  return img.ImageCodecRegistry.require(format).decode(bytes, decodeOptions: options);
 }
 
 /// Limits include decompressed XML as well as compressed input.

@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Editar el original en Focale",
-  "editError": "Transferencia no disponible. Permite las ventanas emergentes y abre el archivo desde Focale."
+  "editError": "Transferencia no disponible. Permite las ventanas emergentes y abre el archivo desde Focale.",
+  "icon": "Tamaños de hasta {limit} px en un solo archivo. La imagen se centra sobre un fondo transparente."
 }

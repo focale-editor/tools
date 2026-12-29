@@ -5,7 +5,7 @@ import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
-import 'package:imcodec_native/imcodec_native.dart' show Image;
+import 'package:imcodec/imcodec.dart' show Image, ImageFormat, encodeBmp, encodeGif, encodeTga;
 import 'package:test/test.dart';
 
 void main() {
@@ -50,6 +50,39 @@ void main() {
     expect(() => checkBytes(Uint8List(0)), throwsFormatException);
     expect(() => decodePortable(Uint8List(23)), throwsFormatException);
   });
+  test('the portable worker retains the other registered image formats', () {
+    final Image source = Image(width: 4, height: 3)..setPixelRgb(0, 0, 255, 0, 0);
+    for (final Uint8List bytes in [encodeBmp(source), encodeGif(source), encodeTga(source)]) {
+      expect(usesPortableDecoder(rasterFormat(bytes)), isTrue);
+      final Image decoded = decodePortable(bytes);
+      expect((decoded.width, decoded.height), (4, 3));
+      expect(decoded.bytes.take(4), [255, 0, 0, 255]);
+    }
+  });
+  for (final OutputFormat format in [OutputFormat.ico, OutputFormat.icns]) {
+    test('${format.label} keeps its largest representation, alpha and padding', () {
+      final Image image = Image(width: 128, height: 64)..setPixelRgba(0, 0, 103, 210, 14, 127);
+      final (Uint8List bytes, int width, int height) = encodeIcon(image, format);
+      final ImageFormat? detected = rasterFormat(bytes);
+      expect(detected, format == OutputFormat.ico ? ImageFormat.ico : ImageFormat.icns);
+      expect(usesPortableDecoder(detected), isTrue);
+      expect((width, height), (128, 128));
+      final Image decoded = decodePortable(bytes);
+      expect((decoded.width, decoded.height), (width, height));
+      expect(decoded.bytes[3], 0);
+      expect(decoded.bytes.skip(32 * 128 * 4).take(4), [103, 210, 14, 127]);
+      expect(rasterFormat(thumbnail(decoded)), ImageFormat.png);
+    });
+    test('${format.label} exposes standard output sizes and supports conversion between icons', () {
+      final Image image = Image(width: 95, height: 60);
+      final (Uint8List bytes, int width, int height) = encodeIcon(image, format);
+      expect((width, height), (64, 64));
+      final OutputFormat other = format == OutputFormat.ico ? OutputFormat.icns : OutputFormat.ico;
+      final (Uint8List converted, _, _) = encodeIcon(decodePortable(bytes), other);
+      expect(converted, isNot(bytes));
+      expect(decodePortable(converted).bytes, everyElement(0));
+    });
+  }
   group('registered codecs', () {
     setUpAll(initializeCodecs);
     test('a preview bounds the long edge and preserves transparency on offset buffers', () async {
@@ -80,7 +113,7 @@ void main() {
         expect(image.bytes.take(4), pixel, reason: 'the source stays untouched');
       }
     });
-    for (final OutputFormat format in OutputFormat.values.where((f) => !f.vector)) {
+    for (final OutputFormat format in OutputFormat.values.where((f) => !f.vector && f.iconLimit == null)) {
       test('round trip ${format.label}', () async {
         final Image image = Image(width: 64, height: 48);
         image.setPixelRgba(0, 0, 180, 120, 23, 255);

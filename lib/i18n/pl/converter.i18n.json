@@ -24,5 +24,6 @@
   "size": "{value} MiB",
   "small": "{value} KiB",
   "edit": "Edytuj oryginał w Focale",
-  "editError": "Przesyłanie niedostępne. Zezwól na wyskakujące okna i otwórz plik w Focale."
+  "editError": "Przesyłanie niedostępne. Zezwól na wyskakujące okna i otwórz plik w Focale.",
+  "icon": "Rozmiary do {limit} px w jednym pliku. Obraz zostanie wyśrodkowany na przezroczystym tle."
 }

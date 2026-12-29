@@ -30,7 +30,11 @@
     "psd-to-png": "提取 Photoshop 文件中保存的合并图像。原文件中的图层保持不变。",
     "svg-to-png": "使用浏览器中可用的字体，按原始尺寸导出插图。",
     "png-to-svg": "将标志或线稿转换为可编辑的黑色路径。导出前可调整阈值。",
-    "jxl-to-png": "让更多应用能够打开 JPEG XL 图片。第一帧会以 8 位色深导出。"
+    "jxl-to-png": "让更多应用能够打开 JPEG XL 图片。第一帧会以 8 位色深导出。",
+    "png-to-ico": "创建包含多种尺寸的 Windows 图标，最大为 256 像素，并保留透明度。",
+    "ico-to-png": "从 Windows 图标中提取可读取的最大图像并保存为 PNG。",
+    "png-to-icns": "创建包含标准和 Retina 尺寸的 macOS 图标，最大为 1024 像素。",
+    "icns-to-png": "从 macOS 图标中提取可读取的最大图像并保存为 PNG。"
   },
   "notices(map)": {
     "summary": "可在 GitHub 上查看 Focale Convert 的源代码。",
