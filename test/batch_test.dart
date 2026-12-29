@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_convert/application/batch.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:test/test.dart';
 
@@ -147,6 +148,35 @@ void main() {
     expect(container.read(batchProvider).files, hasLength(3));
     expect(container.read(batchProvider).working, isNull);
   });
+  test('inspection and alpha survive changes and conversions, even when received out of order', () async {
+    final SourceFile source = _file('renamed.svg');
+    controller.add([source]);
+    controller.foundTransparency(source);
+    controller.configure(format: OutputFormat.jpg);
+    host.gate = Completer();
+    final Future<void> run = controller.run();
+    controller.inspected(source, {SourceFeature.animated});
+    host.gate!.complete();
+    await run;
+    final Entry converted = container.read(batchProvider).results.single;
+    expect(converted.features, {SourceFeature.animated, SourceFeature.transparency});
+    controller.inspected(source, {SourceFeature.metadata});
+    expect(container.read(batchProvider).results.single.product, converted.product);
+    controller.configure(format: OutputFormat.png);
+    expect(container.read(batchProvider).files.single.features, {SourceFeature.metadata, SourceFeature.transparency});
+  });
+
+  test('late findings cannot affect a new file with the same name', () {
+    final SourceFile removed = _file('photo.png');
+    controller.add([removed]);
+    controller.remove();
+    controller.add([_file(removed.name)]);
+    expect(controller.contains(removed), isFalse);
+    controller.inspected(removed, {SourceFeature.animated});
+    controller.foundTransparency(removed);
+    expect(container.read(batchProvider).files.single.features, isEmpty);
+  });
+
   test('does not retry a preview that failed', () async {
     final _BrokenPreviewHost broken = _BrokenPreviewHost();
     final ProviderContainer previews = ProviderContainer(overrides: [hostProvider.overrideWithValue(broken)]);

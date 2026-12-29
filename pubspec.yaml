@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  animcodec: ^0.2.2
   archive: ^4.8.3
   flutter_riverpod: ^3.5.0
   forui: ^0.28.1

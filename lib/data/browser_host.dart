@@ -1,16 +1,18 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:js_interop';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:focale_convert/application/batch.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
 import 'package:focale_convert/data/codec_worker.dart';
 import 'package:focale_convert/data/editor_handoff.dart';
-import 'package:imcodec/imcodec.dart' show Image, ImageFormat;
+import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat, NativeImageFormat, inspectImage;
 import 'package:web/web.dart' as web;
 
 /// Connects the picker, paste and drop targets after the UI has initialized.
@@ -30,21 +32,73 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   /// Completes with an error when the current conversion is cancelled.
   Completer<Never>? _cancellation;
 
+  /// Only the original can affect the advice, never the converted preview.
+  late final void Function(SourceFile) _foundTransparency;
+
+  /// Serial inspection bounds memory even when more files arrive mid-batch.
+  Future<void> _inspection = Future.value();
+
   /// Attaches one listener for the lifetime of the embedded application.
-  void listen(void Function(List<SourceFile>) receive) {
+  void listen(BatchController controller) {
+    _foundTransparency = controller.foundTransparency;
     _attach(
       ((JSArray<web.File> files) {
-        receive([
-          for (final web.File file in files.toDart)
-            SourceFile(
-              name: file.name,
-              size: file.size,
-              edit: () => editOriginal(file),
-              read: () async => (await file.arrayBuffer().toDart).toDart.asUint8List(),
-            ),
-        ]);
+        final List<SourceFile> sources = [for (final web.File file in files.toDart) _source(file)];
+        controller.add(sources);
+        _inspection = _inspection.then((_) => _inspectSources(controller, sources));
       }).toJS,
     );
+  }
+
+  /// Skips removed files and isolates inspection failures to one original.
+  Future<void> _inspectSources(BatchController controller, List<SourceFile> sources) async {
+    for (final SourceFile source in sources) {
+      if (!controller.contains(source) || source.size > maxInputBytes) continue;
+      try {
+        final Set<SourceFeature> features = await _inspect(await source.read());
+        controller.inspected(source, features);
+      } on Object catch (error) {
+        // Unsupported headers must not prevent a preview or conversion.
+        log('Could not inspect image (${error.runtimeType}).', name: 'convert');
+      }
+    }
+  }
+
+  /// Concurrent inspection and preview can share the same in-flight read.
+  SourceFile _source(web.File file) {
+    Future<Uint8List>? pending;
+    return SourceFile(
+      name: file.name,
+      size: file.size,
+      edit: () => editOriginal(file),
+      read: () => pending ??= file
+          .arrayBuffer()
+          .toDart
+          .then((buffer) => buffer.toDart.asUint8List())
+          .whenComplete(() => pending = null),
+    );
+  }
+
+  /// Uses the portable worker for animation and metadata parsing.
+  Future<Set<SourceFeature>> _inspect(Uint8List bytes) async {
+    checkBytes(bytes);
+    final ImageFormat? format = rasterFormat(bytes);
+    if (format is NativeImageFormat || format == ImageFormat.jpegXl || format == ImageFormat.openExr) {
+      await prepareCodecs();
+      return metadataFeatures(inspectImage(bytes));
+    }
+    if (format == null && !isPhotoshop(bytes)) {
+      // The decoder validates the document before displaying the result.
+      return {SourceFeature.vector};
+    }
+    if (format == ImageFormat.ico || format == ImageFormat.icns || format == ImageFormat.qoi) return {};
+    final Product result = await _work(['inspect', bytes]);
+    return {for (final int index in result.bytes) SourceFeature.values[index]};
+  }
+
+  /// Records the actual alpha samples while the original is already decoded.
+  void _checkTransparency(SourceFile source, Image image) {
+    if (hasTransparency(image)) _foundTransparency(source);
   }
 
   @override
@@ -99,6 +153,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
     }
     final Image image = await _decode(bytes, cancellation: cancellation, iconLimit: output.iconLimit);
     check();
+    _checkTransparency(source, image);
     if (output.iconLimit != null) {
       return _work(['icon', image.bytes, image.width, image.height, output.name], cancellation);
     }
@@ -114,6 +169,7 @@ final class BrowserHost implements ConversionHost, PreviewHost {
   @override
   Future<Uint8List> preview(SourceFile source, Product? product) async {
     final Image image = await _decode(product?.bytes ?? await source.read());
+    if (product == null) _checkTransparency(source, image);
     return thumbnail(image);
   }
 

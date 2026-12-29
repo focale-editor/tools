@@ -25,12 +25,12 @@
     "back": "Wróć do konwertera"
   },
   "guides(map)": {
-    "heic-to-jpg": "Otwieraj zdjęcia z telefonu na większej liczbie urządzeń. Przezroczyste obszary w JPEG staną się białe.",
+    "heic-to-jpg": "Otwieraj zdjęcia z telefonu na większej liczbie urządzeń.",
     "png-to-webp": "Dostosuj kompresję do publikacji w internecie, zachowując przezroczystość.",
     "psd-to-png": "Wyodrębnij scalony obraz zapisany w pliku programu Photoshop. Warstwy pozostaną w oryginale.",
     "svg-to-png": "Wyeksportuj ilustrację w oryginalnym rozmiarze z użyciem czcionek dostępnych w przeglądarce.",
     "png-to-svg": "Zamień logo lub rysunek w edytowalne czarne ścieżki. Przed eksportem dostosuj próg.",
-    "jxl-to-png": "Otwieraj pliki JPEG XL w większej liczbie aplikacji. Pierwsza klatka jest eksportowana w 8 bitach.",
+    "jxl-to-png": "Otwieraj pliki JPEG XL w większej liczbie aplikacji.",
     "png-to-ico": "Utwórz ikonę systemu Windows w kilku rozmiarach do 256 px z zachowaniem przezroczystości.",
     "ico-to-png": "Zapisz największy obsługiwany obraz z ikony systemu Windows jako PNG.",
     "png-to-icns": "Utwórz ikonę systemu macOS w rozmiarach standardowych i Retina do 1024 px.",

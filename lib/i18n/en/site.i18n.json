@@ -25,12 +25,12 @@
     "back": "Back to converter"
   },
   "guides(map)": {
-    "heic-to-jpg": "Open phone photos on more devices. The JPEG uses a white background for transparency.",
+    "heic-to-jpg": "Open phone photos on more devices.",
     "png-to-webp": "Adjust compression for web publishing while keeping transparent areas.",
     "psd-to-png": "Export the merged image saved in a Photoshop file. Layers stay in your original.",
     "svg-to-png": "Render the illustration at its original size using the fonts available in your browser.",
     "png-to-svg": "Trace a logo or line drawing into editable black paths. Adjust the threshold before exporting.",
-    "jxl-to-png": "Make a JPEG XL viewable in more apps. The first frame is exported in 8-bit colour.",
+    "jxl-to-png": "Make a JPEG XL viewable in more apps.",
     "png-to-ico": "Create a Windows icon in multiple sizes up to 256 px while keeping transparency.",
     "ico-to-png": "Extract the largest supported image from a Windows icon as a PNG.",
     "png-to-icns": "Create a macOS icon in standard and Retina sizes up to 1024 px.",

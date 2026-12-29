@@ -25,12 +25,12 @@
     "back": "Torna al convertitore"
   },
   "guides(map)": {
-    "heic-to-jpg": "Apri le foto del telefono su più dispositivi. Le aree trasparenti diventano bianche nel JPEG.",
+    "heic-to-jpg": "Apri le foto del telefono su più dispositivi.",
     "png-to-webp": "Regola la compressione per il web mantenendo le aree trasparenti.",
     "psd-to-png": "Estrai l’immagine composita salvata nel file di Photoshop. I livelli restano nell’originale.",
     "svg-to-png": "Esporta l’illustrazione nelle dimensioni originali con i caratteri disponibili nel browser.",
     "png-to-svg": "Trasforma un logo o un disegno al tratto in tracciati neri modificabili. Regola la soglia prima di esportare.",
-    "jxl-to-png": "Apri i file JPEG XL in più applicazioni. Il primo fotogramma viene esportato a 8 bit.",
+    "jxl-to-png": "Apri i file JPEG XL in più applicazioni.",
     "png-to-ico": "Crea un’icona di Windows in più dimensioni fino a 256 px mantenendo la trasparenza.",
     "ico-to-png": "Estrai in PNG l’immagine leggibile più grande dell’icona di Windows.",
     "png-to-icns": "Crea un’icona di macOS nelle dimensioni standard e Retina fino a 1024 px.",

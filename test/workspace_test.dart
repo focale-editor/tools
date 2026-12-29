@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focale_convert/application/batch.dart';
+import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/i18n/strings.g.dart';
 import 'package:focale_convert/presentation/workspace.dart';
 import 'package:forui/forui.dart';
@@ -55,6 +57,41 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(t.converter.quality), findsOneWidget);
+      expect(find.text(t.converter.animation), findsNothing);
+      expect(find.text(t.converter.depth), findsNothing);
+      expect(find.text(t.converter.metadata), findsNothing);
+
+      if (width > 700) {
+        final BatchController controller = container.read(batchProvider.notifier);
+        controller.configure(format: OutputFormat.jpg);
+        await tester.pumpAndSettle();
+        expect(find.text(t.converter.transparent), findsNothing);
+
+        final SourceFile second = SourceFile(name: 'multi.png', size: 125, read: () async => Uint8List(0));
+        controller.add([second]);
+        controller.inspected(second, {SourceFeature.animated, SourceFeature.highDepth, SourceFeature.metadata});
+        controller.foundTransparency(second);
+        await tester.pumpAndSettle();
+        expect(find.text(t.converter.animation), findsOneWidget);
+        expect(find.text(t.converter.depth), findsOneWidget);
+        expect(find.text(t.converter.metadata), findsOneWidget);
+        expect(find.text(t.converter.transparent), findsOneWidget);
+
+        controller.configure(format: OutputFormat.svg);
+        await tester.pumpAndSettle();
+        expect(find.text(t.converter.transparent), findsNothing);
+        expect(find.text(t.converter.depth), findsNothing);
+        expect(find.text(t.converter.trace), findsOneWidget);
+
+        controller.remove(1);
+        controller.add([SourceFile(name: 'logo.svgz', size: 60, read: () async => Uint8List(0))]);
+        await tester.pumpAndSettle();
+        expect(find.text(t.converter.metadata), findsNothing);
+        expect(find.text(t.converter.animation), findsNothing);
+        expect(find.text(t.converter.trace), findsOneWidget);
+        expect(find.text(t.converter.preserve), findsOneWidget);
+        controller.remove(1);
+      }
       for (final (String name, int limit) in [('ICO', 256), ('ICNS', 1024)]) {
         await tester.tap(find.text(name));
         await tester.pumpAndSettle();

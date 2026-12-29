@@ -17,10 +17,11 @@ const source = {
 };
 
 /** Encodes a detailed picture that keeps the AVIF encoder busy for a while. */
-function detailedPng(width, height) {
-  const rows = Buffer.alloc((width * 3 + 1) * height);
+function detailedPng(width, height, { depth = 8, exif = false } = {}) {
+  const stride = width * 3 * (depth / 8) + 1;
+  const rows = Buffer.alloc(stride * height);
   for (let i = 0; i < rows.length; i++)
-    rows[i] = i % (width * 3 + 1) ? (i * 2654435761) >>> 27 : 0;
+    rows[i] = i % stride ? (i * 2654435761) >>> 27 : 0;
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type), data]);
     const size = Buffer.alloc(4);
@@ -29,12 +30,13 @@ function detailedPng(width, height) {
     sum.writeUInt32BE(zlib.crc32(body));
     return Buffer.concat([size, body, sum]);
   };
-  const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0]);
+  const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, depth, 2, 0, 0, 0]);
   header.writeUInt32BE(width);
   header.writeUInt32BE(height, 4);
   return Buffer.concat([
     Buffer.from("89504e470d0a1a0a", "hex"),
     chunk("IHDR", header),
+    ...(exif ? [chunk("eXIf", Buffer.from("49492a0008000000000000000000", "hex"))] : []),
     chunk("IDAT", zlib.deflateSync(rows)),
     chunk("IEND", Buffer.alloc(0)),
   ]);
@@ -118,9 +120,14 @@ async function check(browser, directory) {
   async function open(route, files) {
     await page.goto(origin + "/fr/" + route);
     assert.equal(await page.locator("flutter-view").count(), 0);
+    const heading = await page.locator("h1").innerText();
+    const title = await page.title();
+    assert.equal(title, heading + " · Focale Convert");
     await page.setInputFiles("#input", files);
     await page.locator("flt-semantics-placeholder").evaluate((e) => e.click());
     await button("Convertir").waitFor();
+    assert.equal(await page.title(), title);
+    assert.equal(await page.locator("h1").innerText(), heading);
   }
   async function download(label = "Télécharger") {
     await press("Convertir");
@@ -163,6 +170,38 @@ async function check(browser, directory) {
     }, { name: path.basename(file), size });
     await editor.close();
   }
+  // Check real input headers, including a GIF whose extension is misleading.
+  const animation = page.getByText("Seule la première image des animations est convertie.", { exact: true });
+  const metadata = page.getByText("Les métadonnées sont supprimées.", { exact: true });
+  const depth = page.getByText("La profondeur de couleur est réduite à 8 bits par canal.", { exact: true });
+  const white = page.getByText("Les zones transparentes deviennent blanches.", { exact: true });
+  const opaque = { name: "photo.png", mimeType: "image/png", buffer: detailedPng(8, 8) };
+  await open("heic-to-jpg/", opaque);
+  await download();
+  for (const hint of [animation, metadata, depth, white]) assert.equal(await hint.count(), 0);
+  assert.equal(await page.title(), "Convertir HEIC en JPEG · Focale Convert");
+  await open("heic-to-jpg/", source);
+  await white.waitFor();
+  await press("PNG");
+  await white.waitFor({ state: "detached" });
+  await open("png-to-webp/", {
+    ...opaque,
+    buffer: detailedPng(8, 8, { depth: 16, exif: true }),
+  });
+  await depth.waitFor();
+  await metadata.waitFor();
+  assert.equal(await animation.count(), 0);
+  const twoFrames = Buffer.from(
+    "47494638396101000100800000ffffff000000" +
+      "2c0000000001000100000202440100" +
+      "2c00000000010001000002024c01003b",
+    "hex",
+  );
+  await open("png-to-webp/", [opaque, { ...opaque, name: "animated.png", buffer: twoFrames }]);
+  await animation.waitFor();
+  await press("Retirer animated.png");
+  await animation.waitFor({ state: "detached" });
+  assert.equal(await metadata.count(), 0);
   const huge = '<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"/>';
   await open("svg-to-png/", { ...source, buffer: Buffer.from(huge) });
   await press("Convertir");

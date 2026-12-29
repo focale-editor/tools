@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:imcodec/imcodec.dart' show Image;
 import 'package:web/web.dart' as web;
@@ -34,6 +35,8 @@ void main() {
   }
   final Uint8List source = args[1] as Uint8List;
   switch (args.first) {
+    case 'inspect':
+      return (Uint8List.fromList([for (final feature in inspectSource(source)) feature.index]), 0, 0);
     case 'svg':
       return (transcodeSvg(source, compressed: args[2] as bool), 0, 0);
     case 'size':

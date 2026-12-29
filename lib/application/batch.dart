@@ -3,9 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/conversion/portable.dart';
 
-/// Browser files are read only as their turn arrives in the queue.
+/// A browser file whose bytes are loaded on demand and released after use.
 final class SourceFile {
   /// Display name supplied by the operating system.
   final String name;
@@ -22,8 +23,11 @@ final class SourceFile {
   /// Creates a lazy source, including for clipboard images.
   const SourceFile({required this.name, required this.size, required this.read, this.edit});
 
-  /// Identifies SVG settings for the user before reading the file.
-  bool get vector => RegExp(r'\.svgz?$', caseSensitive: false).hasMatch(name);
+  /// Immediate settings while the browser is still inspecting the original.
+  Set<SourceFeature> get suggestedFeatures => {
+    if (RegExp(r'\.svgz?$', caseSensitive: false).hasMatch(name)) SourceFeature.vector,
+    if (RegExp(r'\.ps[db]$', caseSensitive: false).hasMatch(name)) SourceFeature.photoshop,
+  };
 }
 
 /// A conversion ready for download.
@@ -54,7 +58,7 @@ enum Problem {
 typedef Settings = ({OutputFormat format, int quality, int threshold});
 
 /// One lazy input and its corresponding result or error.
-typedef Entry = ({SourceFile source, String name, Product? product, Problem? problem});
+typedef Entry = ({SourceFile source, String name, Product? product, Problem? problem, Set<SourceFeature> features});
 
 /// Optional bounded previews supplied by a capable host.
 abstract interface class PreviewHost {
@@ -119,12 +123,20 @@ final class Batch {
   /// Captures a queue revision.
   const Batch({required this.settings, this.files = const [], this.working, this.warning});
 
+  /// Originals that can still contribute to the output.
+  Iterable<Entry> get convertible => files.where((entry) => entry.problem == null);
+
   /// Only completed items are offered for download.
   List<Entry> get results => files.where((file) => file.product != null).toList();
 }
 
 /// Keeps names unique across different sources and safe in a ZIP.
-List<Entry> _queue(Iterable<SourceFile> files, OutputFormat format, {List<Entry> existing = const []}) {
+List<Entry> _queue(
+  Iterable<SourceFile> files,
+  OutputFormat format, {
+  List<Entry> existing = const [],
+  Map<SourceFile, Set<SourceFeature>> inspected = const {},
+}) {
   final Set<String> used = {for (final item in existing) item.name.toLowerCase()};
   return files
       .map((source) {
@@ -143,6 +155,7 @@ List<Entry> _queue(Iterable<SourceFile> files, OutputFormat format, {List<Entry>
         }
         final Entry entry = (
           source: source,
+          features: inspected[source] ?? source.suggestedFeatures,
           name: name,
           product: null,
           problem: source.size > maxInputBytes ? Problem.limit : null,
@@ -180,6 +193,32 @@ final class BatchController extends Notifier<Batch> {
     ref.read(hostProvider).display(true);
   }
 
+  /// Stops queued inspections for discarded or rejected inputs.
+  bool contains(SourceFile source) => ref.mounted && state.files.any((entry) => entry.source == source);
+
+  /// Replaces extension hints with header facts while keeping decoded alpha.
+  void inspected(SourceFile source, Set<SourceFeature> features) => _updateFeatures(
+    source,
+    (previous) => {...features, if (previous.contains(SourceFeature.transparency)) SourceFeature.transparency},
+  );
+
+  /// Records a transparent pixel found during preview or conversion.
+  void foundTransparency(SourceFile source) =>
+      _updateFeatures(source, (previous) => {...previous, SourceFeature.transparency});
+
+  /// Applies asynchronous findings to the original, even across format changes.
+  void _updateFeatures(SourceFile source, Set<SourceFeature> Function(Set<SourceFeature>) update) {
+    if (!ref.mounted) return;
+    final int index = state.files.indexWhere((entry) => entry.source == source);
+    if (index < 0) return;
+    final Entry entry = state.files[index];
+    final Set<SourceFeature> next = update(entry.features);
+    if (entry.features.length == next.length && entry.features.containsAll(next)) return;
+    final List<Entry> files = state.files.toList();
+    files[index] = (source: source, name: entry.name, problem: entry.problem, product: entry.product, features: next);
+    state = Batch(settings: state.settings, files: files, working: state.working, warning: state.warning);
+  }
+
   /// Drops one item or clears the entire workspace.
   void remove([int? index]) {
     if (state.working != null) return;
@@ -198,7 +237,14 @@ final class BatchController extends Notifier<Batch> {
       threshold: threshold ?? current.threshold,
     );
     if (next == current) return;
-    state = Batch(settings: next, files: _queue(state.files.map((entry) => entry.source), next.format));
+    state = Batch(
+      settings: next,
+      files: _queue(
+        state.files.map((entry) => entry.source),
+        next.format,
+        inspected: {for (final entry in state.files) entry.source: entry.features},
+      ),
+    );
   }
 
   /// Aborts the current file without losing previous results.
@@ -245,7 +291,13 @@ final class BatchController extends Notifier<Batch> {
       if (!ref.mounted) return;
       warning = state.warning;
       final List<Entry> files = state.files.toList();
-      files[i] = (source: entry.source, name: entry.name, product: product, problem: problem);
+      files[i] = (
+        source: entry.source,
+        name: entry.name,
+        product: product,
+        problem: problem,
+        features: files[i].features,
+      );
       state = Batch(settings: settings, files: files, working: i, warning: warning);
       if (_cancelled) break;
     }

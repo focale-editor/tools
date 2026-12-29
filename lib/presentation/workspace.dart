@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_convert/application/batch.dart';
 import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/inspection.dart';
 import 'package:focale_convert/i18n/strings.g.dart';
 import 'package:focale_convert/shared/button_label.dart';
 import 'package:forui/forui.dart';
@@ -209,7 +210,7 @@ class _FileRow extends ConsumerWidget {
             Icon(
               output != null
                   ? FLucideIcons.circleCheck
-                  : entry.source.vector
+                  : entry.features.contains(SourceFeature.vector)
                   ? FLucideIcons.penTool
                   : FLucideIcons.fileImage,
               size: 24,
@@ -285,17 +286,21 @@ class _Settings extends ConsumerWidget {
     final BatchController controller = ref.read(batchProvider.notifier);
     final OutputFormat format = batch.settings.format;
     final bool busy = batch.working != null;
-    final bool trace = format.vector && batch.files.any((entry) => !entry.source.vector);
-    final bool psd = batch.files.any((entry) => RegExp(r'\.ps[db]$', caseSensitive: false).hasMatch(entry.source.name));
+    final Set<SourceFeature> features = {for (final entry in batch.convertible) ...entry.features};
+    final bool trace =
+        format.vector && batch.convertible.any((entry) => !entry.features.contains(SourceFeature.vector));
     final int value = trace ? batch.settings.threshold : batch.settings.quality;
     final int scale = trace ? 254 : 100;
-    final String hint = format.vector
-        ? (trace ? t.converter.trace : t.converter.preserve)
-        : [
-            if (psd) t.converter.photoshop,
-            if (format == OutputFormat.jpg) t.converter.transparent,
-            if (format.iconLimit case final int limit) t.converter.icon(limit: limit) else t.converter.flatten,
-          ].join(' ');
+    final List<String> hints = [
+      if (features.contains(SourceFeature.photoshop)) t.converter.photoshop,
+      if (features.contains(SourceFeature.animated)) t.converter.animation,
+      if (!format.vector && features.contains(SourceFeature.highDepth)) t.converter.depth,
+      if (features.contains(SourceFeature.metadata)) t.converter.metadata,
+      if (format == OutputFormat.jpg && features.contains(SourceFeature.transparency)) t.converter.transparent,
+      if (trace) t.converter.trace,
+      if (format.vector && features.contains(SourceFeature.vector)) t.converter.preserve,
+      if (format.iconLimit case final int limit when batch.convertible.isNotEmpty) t.converter.icon(limit: limit),
+    ];
     return ColoredBox(
       color: theme.colors.muted,
       child: Padding(
@@ -358,11 +363,14 @@ class _Settings extends ConsumerWidget {
                         tooltipBuilder: (control, v) => Text('${(v * scale).round()}'),
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Text(
-                      hint,
-                      style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground, height: 1.42),
-                    ),
+                    for (final String hint in hints)
+                      Padding(
+                        padding: const .only(top: 8),
+                        child: Text(
+                          hint,
+                          style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground, height: 1.42),
+                        ),
+                      ),
                   ],
                 ),
               ),

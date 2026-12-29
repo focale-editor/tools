@@ -93,6 +93,8 @@ The pages are static HTML, so you can pick a file before the application loads.
 Flutter then starts inside the page, and the heavy work runs in Web Workers.
 Several Focale packages do the conversion:
 
+- [Animcodec](https://github.com/focale-editor/animcodec) detects animations in GIF, PNG and WebP files.
+- [Imcodec](https://github.com/focale-editor/imcodec) inspects image metadata and handles portable codecs, including ICO and ICNS.
 - [ImcodecNative](https://github.com/focale-editor/imcodec-native) decodes and encodes pictures with WebAssembly codecs.
 - [PsdKit](https://github.com/focale-editor/psdkit) reads Photoshop files.
 - [SvgKit](https://github.com/focale-editor/svgkit) reads and writes SVG and SVGZ.

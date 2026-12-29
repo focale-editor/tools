@@ -34,11 +34,12 @@ void main() {
         defaultFormatProvider.overrideWithValue(OutputFormat.values.byName(target)),
     ],
   );
-  host.listen(container.read(batchProvider.notifier).add);
+  host.listen(container.read(batchProvider.notifier));
   runApp(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        title: web.document.title,
         debugShowCheckedModeBanner: false,
         locale: locale.flutterLocale,
         supportedLocales: AppLocaleUtils.instance.supportedLocales,

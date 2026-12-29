@@ -25,12 +25,12 @@
     "back": "Zurück zum Konverter"
   },
   "guides(map)": {
-    "heic-to-jpg": "Öffnen Sie Handyfotos auf weiteren Geräten. Transparente Bereiche werden im JPEG weiß.",
+    "heic-to-jpg": "Öffnen Sie Handyfotos auf weiteren Geräten.",
     "png-to-webp": "Passen Sie die Komprimierung für das Web an und erhalten Sie transparente Bereiche.",
     "psd-to-png": "Extrahieren Sie das gespeicherte Gesamtbild aus einer Photoshop-Datei. Die Ebenen bleiben im Original erhalten.",
     "svg-to-png": "Exportieren Sie die Grafik in Originalgröße mit den im Browser verfügbaren Schriften.",
     "png-to-svg": "Wandeln Sie ein Logo oder eine Strichzeichnung in bearbeitbare schwarze Pfade um. Passen Sie vor dem Export den Schwellenwert an.",
-    "jxl-to-png": "Öffnen Sie JPEG XL in weiteren Anwendungen. Das erste Bild wird mit 8 Bit exportiert.",
+    "jxl-to-png": "Öffnen Sie JPEG XL in weiteren Anwendungen.",
     "png-to-ico": "Erstellen Sie ein Windows-Symbol in mehreren Größen bis 256 px mit Transparenz.",
     "ico-to-png": "Speichern Sie das größte lesbare Bild eines Windows-Symbols als PNG.",
     "png-to-icns": "Erstellen Sie ein macOS-Symbol in Standard- und Retina-Größen bis 1024 px.",
