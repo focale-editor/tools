@@ -3,7 +3,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-site=${1:-"$root/../../WebStorm/FocaleWebsites/FocaleWebsite"}
+site=${1:?Usage: tool/sync_theme.sh /path/to/website}
 theme="$site/packages/focale-web-theme"
 if [[ ! -f "$theme/theme.scss" ]]; then
   echo "Expected packages/focale-web-theme in a focale-editor/website checkout." >&2

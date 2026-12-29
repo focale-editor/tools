@@ -1,115 +1,100 @@
-# Focale Convert
+<p align="center">
+  <a href="https://convert.focale-editor.app">
+    <img src=".github/assets/focale.png" alt="Focale logo" width="112" height="112">
+  </a>
+</p>
 
-Convert pictures, Photoshop composites and vector artwork in the browser.
-The static page accepts files by picker, drag and drop or paste. Flutter loads
-on first use. Conversion requests stay on the device. No account or API server
-is required.
+<h1 align="center">Focale Convert</h1>
+
+<p align="center">
+  Convert pictures, Photoshop files and vector artwork without uploading them.
+</p>
+
+<p align="center">
+  <a href="https://github.com/focale-editor/convert/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/focale-editor/convert/deploy.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
+  <a href="pubspec.yaml"><img src="https://img.shields.io/badge/built_with-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Built with Flutter"></a>
+  <a href="#privacy"><img src="https://img.shields.io/badge/processing-on_device-354056?style=flat-square" alt="Processing: on device"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-538BD5?style=flat-square" alt="License: GPL-3.0-only"></a>
+</p>
+
+<p align="center">
+  <a href="https://convert.focale-editor.app"><strong>Open Focale Convert</strong></a> ·
+  <a href="https://focale-editor.app">Focale</a> ·
+  <a href="https://github.com/focale-editor/community">Community & support</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+![A PNG landscape converted to WebP, with its preview, the output formats and the quality setting.](.github/assets/convert.webp)
+
+## What you can do
+
+- **Convert in batches.** Pick, drop or paste up to 20 files, then download them
+  one by one or as a ZIP. Add files or cancel at any time.
+- **Open modern and professional formats.** Read HEIC, AVIF, JPEG XL, OpenEXR
+  and Photoshop files directly in the browser.
+- **Turn a logo into paths.** Trace a simple dark mark into an editable SVG,
+  including its holes.
+- **Continue in Focale.** Send the original to the
+  [Focale editor](https://web.focale-editor.app) when it needs more than a conversion.
+- **Use your language.** The site is available in English, French, German, Spanish,
+  Italian, Japanese, Polish, Brazilian Portuguese, Russian, and Simplified and
+  Traditional Chinese.
+
+## Supported formats
+
+| Format | Read | Write |
+| --- | :---: | :---: |
+| PNG, JPEG, WebP, AVIF, HEIC, JPEG XL, TIFF, QOI | ✓ | ✓ |
+| SVG, SVGZ | ✓ | ✓ |
+| PSD, PSB | ✓ | |
+| GIF, BMP, TGA, OpenEXR | ✓ | |
+
+Focale Convert targets screen images. Keep your originals, and note that:
+
+- Pictures are exported in 8 bits, without metadata or colour profiles. Only one
+  frame of an animation is converted. Transparent areas become white in JPEG.
+- PSD and PSB files need the merged image saved by Photoshop.
+- SVG files without absolute dimensions take their size from the `viewBox`, with
+  a longest side between 512 and 4096 pixels.
+- Converting between SVG and SVGZ keeps the markup, including scripts and external
+  references. Treat the result of an untrusted file as untrusted.
+- Each file can weigh 64 MiB and each picture can have 24 million pixels. The
+  results of a batch can total 96 MiB. The browser may impose lower limits.
+
+## Privacy
+
+Conversions run in your browser, with no account, upload or conversion server.
+Codecs and fonts come from the site itself. A file only reaches the Focale editor,
+in another tab, when you choose to edit it there.
 
 ## Run locally
 
-Use Flutter 3.50 or later with Dart 3.14 and Python 3.11 or later.
+You need Flutter 3.50 or later and Python 3.11 or later.
 
 ```sh
+git clone https://github.com/focale-editor/convert.git
+cd convert
 python3 tool/build.py
 python3 -m http.server 8768 --bind 127.0.0.1 --directory build/web
 ```
 
-Open [the homepage](http://127.0.0.1:8768/) or
-[the French page](http://127.0.0.1:8768/fr/). Home, guides, notices and
-the conversion workspace support English, French, German, Spanish, Italian,
-Japanese, Polish, Brazilian Portuguese, Russian, Simplified Chinese and
-Traditional Chinese. The root follows the browser language or an explicit
-selection saved on this device. The build uses the checked-in
-Pub lockfile and theme distribution. Add `--offline` to use an already
-populated package cache. A checkout of the editor or website is unnecessary.
+Then open <http://127.0.0.1:8768/>. The [contributing guide](CONTRIBUTING.md) covers
+tests, translations and deployment.
 
-## What gets converted
+## How it works
 
-- Still pictures use Imcodec and ImcodecNative. Imports include PNG, JPEG,
-  WebP, HEIC/HEIF, AVIF, JPEG XL, TIFF, QOI, OpenEXR, GIF, BMP and TGA.
-  Raster exports are PNG, JPEG, WebP, AVIF, HEIC, JPEG XL, TIFF and QOI.
-- PsdKit reads the saved composite of PSD and PSB files. Layers are not
-  reconstructed when that composite is missing.
-- SvgKit reads SVG and SVGZ. Conversion between the two retains markup,
-  including external references. Treat the output as untrusted artwork.
-  Rasterization uses the browser's image renderer with local fonts.
-- Converting pixels to SVG or SVGZ traces filled black contours on transparency.
-  Start with a simple mark on white. The threshold controls which pixels belong
-  to the mark. The output contains editable paths, including holes.
-- Raster output uses 8-bit channels and discards metadata and colour profiles.
-  Animations contribute one frame. JPEG uses a white background.
-  This workflow targets screen images. Keep the original for colour-critical,
-  HDR, animation or layered editing.
+The pages are static HTML, so you can pick a file before the application loads.
+Flutter then starts inside the page, and the heavy work runs in Web Workers.
+Several Focale packages do the conversion:
 
-A queue accepts 20 files, up to 64 MiB per file, 24 million pixels per
-bitmap, 8 MiB of decompressed SVG and 96 MiB of combined results. Single-file
-previews are limited to 8 MiB of input or output. The browser may impose
-lower limits. ZIP downloads include successful files only.
+- [ImcodecNative](https://github.com/focale-editor/imcodec-native) decodes and encodes pictures with WebAssembly codecs.
+- [PsdKit](https://github.com/focale-editor/psdkit) reads Photoshop files.
+- [SvgKit](https://github.com/focale-editor/svgkit) reads and writes SVG and SVGZ.
 
-## Development
+## License
 
-```sh
-flutter pub get --enforce-lockfile
-dart run slang
-dart analyze
-flutter test --no-pub
-node tool/browser_test.cjs
-```
-
-The browser check requires Node.js, Playwright and a running local build.
-Install Playwright in a development directory with `npm install --no-save
---package-lock=false playwright`, then use `npx playwright install chromium`
-or set `CHROME` to an existing Chromium executable. Set `CONVERT_ORIGIN`
-to change the preview URL. The check downloads real images and an archive
-and fails on remote requests or form submissions from the converter.
-
-The build generates the Slang catalogues, compiles Flutter and its worker
-and renders `web/index.html` once per locale and guide into `build/web`.
-For a page-only refresh after a build, run `dart run slang` then
-`dart --disable-dart-dev tool/pages.dart https://web.focale-editor.app`.
-The last command runs the pure Dart template renderer without compiling
-native codecs for the host machine.
-
-For a local editor test build the editor with
-`--dart-define=FOCALE_CONVERT_ORIGIN=http://127.0.0.1:8768` and the converter
-with `--editor-origin http://127.0.0.1:8769`. Set `EDITOR_ORIGIN` to the same
-editor URL for the optional cross-window check.
-
-## Deployment
-
-The [Pages workflow](.github/workflows/deploy.yml) checks pull requests and
-publishes successful builds on pushes to `main` or manual runs on `main`.
-In the repository, select **Settings → Pages → Source → GitHub Actions**.
-The build reads the repository path from Pages. Configure a custom domain
-in Pages settings and rerun the workflow after a domain change.
-
-For a local test of repository-prefixed hosting, run the following commands
-and serve the contents of `build/web` at `/convert/`.
-
-```sh
-python3 tool/build.py --base-path /convert
-python3 tool/check_site.py --base-path /convert
-```
-
-For hosting at the root, omit `--base-path`. Use HTTPS with
-directory indexes, WebAssembly served as `application/wasm` and JavaScript
-modules served as JavaScript. Keep the generated notices and runtime
-assets together. The default editor is `https://web.focale-editor.app`.
-Its matching converter origin is `https://convert.focale-editor.app`.
-For a different host, build Focale Web with `FOCALE_CONVERT_ORIGIN` set to
-that exact origin. A dedicated domain keeps the editor trust boundary
-separate from other projects hosted on the same GitHub Pages origin.
-Editing the original requires both applications to support the handoff and
-the browser to allow pop-ups and opener communication. No file is sent when
-the user simply follows the editor link in the header.
-
-## Code and licensing
-
-The site, Flutter app and build tools use [GPL-3.0-only](LICENSE).
-[Dart sources shared with the editor](lib/shared) and the
+Focale Convert is available under [GPL-3.0-only](LICENSE). The
+[sources shared with the editor](lib/shared) and the
 [website theme](https://github.com/focale-editor/website/tree/main/packages/focale-web-theme)
-use the MIT license. The converter is a single Flutter project.
-Focale artwork identifies the project. Third-party fonts and codecs retain
-their licenses. See [the notices](http://127.0.0.1:8768/notices/) in the local preview.
-
-See the [maintenance guide](docs/README.md) for shared code and artifacts.
+use the MIT license. Third-party fonts and codecs keep their own licenses, listed on
+the [notices page](https://convert.focale-editor.app/notices/).
