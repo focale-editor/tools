@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://focale-editor.github.io/booklet/">
+  <a href="https://booklet.focale-editor.app">
     <img src=".github/assets/focale.png" alt="Focale logo" width="112" height="112">
   </a>
 </p>
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://focale-editor.github.io/booklet/"><strong>Open Focale Booklet</strong></a> ·
+  <a href="https://booklet.focale-editor.app"><strong>Open Focale Booklet</strong></a> ·
   <a href="https://focale-editor.app">Focale</a> ·
   <a href="https://github.com/focale-editor/community">Community & support</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
@@ -152,4 +152,4 @@ Focale Booklet is available under [GPL-3.0-only](LICENSE). The
 [shared Dart component](lib/shared) and the
 [website theme](https://github.com/focale-editor/website/tree/main/packages/focale-web-theme)
 use the MIT license. Third-party fonts and libraries retain their own licenses,
-listed on the [notices page](https://focale-editor.github.io/booklet/notices/).
+listed on the [notices page](https://booklet.focale-editor.app/notices/).
