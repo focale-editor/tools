@@ -1,0 +1,49 @@
+{
+  "name": "Português",
+  "heading": "Conversor de imagens",
+  "description": "Converta fotos e ilustrações diretamente no navegador sem enviar arquivos para um servidor.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG e mais",
+  "title": "Converter {source} em {target}",
+  "labels(map)": {
+    "editor": "Abrir Focale",
+    "formats": "Formatos compatíveis",
+    "drop": "Solte os arquivos aqui",
+    "paste": "ou cole uma imagem da área de transferência",
+    "select": "Escolher arquivos",
+    "privacy": "Os arquivos ficam no seu dispositivo",
+    "limit": "20 arquivos · 64 MiB por arquivo",
+    "loading": "Abrindo o conversor…",
+    "error": "Não foi possível iniciar o conversor. Recarregue a página para tentar novamente.",
+    "javascript": "Ative o JavaScript para converter arquivos localmente.",
+    "popular": "Conversões populares",
+    "input": "Entrada",
+    "output": "Saída",
+    "details": "Limite de 24 megapixels. As imagens são exportadas em 8 bits, sem metadados. Apenas o primeiro quadro das animações é convertido. Os arquivos PSD e PSB precisam de uma imagem mesclada salva. A conversão entre SVG e SVGZ preserva o documento. As demais imagens são vetorizadas em uma cor.",
+    "discover": "Conheça o Focale",
+    "licenses": "Licenças e código-fonte",
+    "language": "Idioma",
+    "back": "Voltar ao conversor"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Abra as fotos do celular em mais dispositivos. As áreas transparentes ficarão brancas no JPEG.",
+    "png-to-webp": "Ajuste a compactação para a web preservando as áreas transparentes.",
+    "psd-to-png": "Extraia a imagem mesclada salva no arquivo do Photoshop. As camadas permanecem no original.",
+    "svg-to-png": "Exporte a ilustração no tamanho original com as fontes disponíveis no navegador.",
+    "png-to-svg": "Transforme um logotipo ou desenho em contornos pretos editáveis. Ajuste o limiar antes de exportar.",
+    "jxl-to-png": "Abra arquivos JPEG XL em mais aplicativos. O primeiro quadro é exportado em 8 bits."
+  },
+  "notices(map)": {
+    "summary": "O código-fonte do Focale Convert está disponível no GitHub.",
+    "license": "Ler a licença",
+    "components": "Componentes compartilhados",
+    "shared": "Código Dart compartilhado com o Focale",
+    "theme": "Tema do site",
+    "dependencies": "Pacotes do Flutter e do Dart",
+    "fonts": "Fontes",
+    "codecs": "Codecs de imagem",
+    "codecLegal": "O módulo WebAssembly inclui libheif e libde265 sob a licença LGPL-3.0 ou posterior.",
+    "codecNotices": "Licenças dos codecs",
+    "rebuild": "Compilação e substituição",
+    "module": "Local do módulo"
+  }
+}

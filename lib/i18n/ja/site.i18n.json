@@ -1,0 +1,49 @@
+{
+  "name": "日本語",
+  "heading": "画像変換ツール",
+  "description": "写真やイラストをブラウザーで直接変換できます。ファイルはサーバーに送信されません。",
+  "types": "PNG、JPEG、WebP、HEIC、PSD、SVG など",
+  "title": "{source} から {target} に変換",
+  "labels(map)": {
+    "editor": "Focale を開く",
+    "formats": "対応形式",
+    "drop": "ここにファイルをドロップ",
+    "paste": "またはクリップボードから画像を貼り付けてください",
+    "select": "ファイルを選択",
+    "privacy": "ファイルはお使いの端末内で処理されます",
+    "limit": "最大 20 ファイル・各 64 MiB まで",
+    "loading": "変換ツールを開いています…",
+    "error": "変換ツールを起動できませんでした。ページを再読み込みしてください。",
+    "javascript": "端末内でファイルを変換するには JavaScript を有効にしてください。",
+    "popular": "よく使われる変換",
+    "input": "入力",
+    "output": "出力",
+    "details": "上限は 2,400 万画素です。画像はメタデータを含まない 8 ビットで書き出されます。アニメーションは先頭フレームのみ変換します。PSD と PSB には統合画像が必要です。SVG と SVGZ の相互変換では文書の内容を保持します。その他の画像は単色でベクター化されます。",
+    "discover": "Focale について",
+    "licenses": "ライセンスとソースコード",
+    "language": "言語",
+    "back": "変換ツールに戻る"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "スマートフォンで撮影した写真をより多くの端末で開けます。JPEG では透明部分が白になります。",
+    "png-to-webp": "透明部分を保持したままウェブ公開用に圧縮率を調整できます。",
+    "psd-to-png": "Photoshop ファイルに保存された統合画像を取り出します。元のレイヤーはそのまま残ります。",
+    "svg-to-png": "ブラウザーで使用できるフォントを使い、イラストを元のサイズで書き出します。",
+    "png-to-svg": "ロゴや線画を編集可能な黒いパスに変換します。書き出す前にしきい値を調整できます。",
+    "jxl-to-png": "JPEG XL をより多くのアプリで開けます。先頭フレームを 8 ビットで書き出します。"
+  },
+  "notices(map)": {
+    "summary": "Focale Convert のソースコードは GitHub で公開しています。",
+    "license": "ライセンスを読む",
+    "components": "共有コンポーネント",
+    "shared": "Focale と共有する Dart コード",
+    "theme": "サイトのテーマ",
+    "dependencies": "Flutter と Dart のパッケージ",
+    "fonts": "フォント",
+    "codecs": "画像コーデック",
+    "codecLegal": "WebAssembly モジュールには LGPL-3.0 以降の libheif と libde265 が含まれます。",
+    "codecNotices": "コーデックのライセンス",
+    "rebuild": "ビルドと差し替えの手順",
+    "module": "モジュールの場所"
+  }
+}

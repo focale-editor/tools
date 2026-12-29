@@ -1,0 +1,158 @@
+import 'dart:async';
+import 'dart:js_interop';
+import 'dart:typed_data';
+
+import 'package:focale_convert/application/batch.dart';
+import 'package:focale_convert/conversion/formats.dart';
+import 'package:focale_convert/conversion/portable.dart';
+import 'package:focale_convert/conversion/raster.dart';
+import 'package:focale_convert/conversion/thumbnail.dart';
+import 'package:focale_convert/data/editor_handoff.dart';
+import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat;
+import 'package:web/web.dart' as web;
+
+/// Connects the picker, paste and drop targets after the UI has initialized.
+@JS('convertHost.attach')
+external void _attach(JSFunction callback);
+
+/// Returns focus to the landing page after clearing the queue.
+@JS('convertHost.display')
+external void _display(bool active);
+
+/// Requests a picker in the current browser gesture.
+@JS('convertHost.choose')
+external void _choose();
+
+/// Interoperates with the browser while keeping the files out of the DOM.
+final class BrowserHost implements ConversionHost, PreviewHost {
+  /// Attaches one listener for the lifetime of the embedded application.
+  void listen(void Function(List<SourceFile>) receive) {
+    _attach(
+      ((JSArray<web.File> files) {
+        receive([
+          for (final web.File file in files.toDart)
+            SourceFile(
+              name: file.name,
+              size: file.size,
+              edit: () => editOriginal(file),
+              read: () async => (await file.arrayBuffer().toDart).toDart.asUint8List(),
+            ),
+        ]);
+      }).toJS,
+    );
+  }
+
+  @override
+  void choose() => _choose();
+
+  @override
+  void display(bool active) => _display(active);
+
+  @override
+  void download(String name, Uint8List bytes) {
+    final String url = web.URL.createObjectURL(web.Blob([bytes.toJS].toJS));
+    final web.HTMLAnchorElement anchor = web.HTMLAnchorElement()
+      ..href = url
+      ..download = name;
+    anchor.click();
+    Timer(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
+  }
+
+  @override
+  Future<Uint8List> archive(List<Entry> files) async => (await _work([
+    'zip',
+    for (final item in files) [item.name, item.product!.bytes],
+  ])).bytes;
+
+  @override
+  Future<Product> convert(SourceFile source, Settings settings) async {
+    final Uint8List bytes = await source.read();
+    checkBytes(bytes);
+    final OutputFormat output = settings.format;
+    final bool compress = output == OutputFormat.svgz;
+    if (output.vector && !isPhotoshop(bytes) && rasterFormat(bytes) == null) {
+      return _work(['svg', bytes, compress]);
+    }
+    final Image image = await _decode(bytes);
+    if (output.vector) {
+      return _work(['trace', image.bytes, image.width, image.height, settings.threshold, compress]);
+    }
+    await initializeCodecs();
+    final Uint8List encoded = await encodeRaster(image, format: output, quality: settings.quality);
+    return (bytes: encoded, width: image.width, height: image.height);
+  }
+
+  @override
+  Future<Uint8List> preview(SourceFile source, Product? product) async {
+    final Image image = await _decode(product?.bytes ?? await source.read());
+    return thumbnail(image);
+  }
+
+  /// Detects the payload by signature for both the preview and conversion.
+  Future<Image> _decode(Uint8List bytes) async {
+    checkBytes(bytes);
+    final ImageFormat? format = rasterFormat(bytes);
+    if (isPhotoshop(bytes) || format == ImageFormat.gif || format == ImageFormat.bmp || format == ImageFormat.tga) {
+      final Product result = await _work(['decode', bytes]);
+      return Image.fromRgba(width: result.width, height: result.height, bytes: result.bytes, copy: false);
+    }
+    if (format == null) {
+      final Product svg = await _work(['svg', bytes, false]);
+      return _render(svg.bytes);
+    }
+    await initializeCodecs();
+    return decodeRaster(bytes, format);
+  }
+
+  /// Accepts SVG only as an image resource. Never inserts user markup into HTML.
+  Future<Image> _render(Uint8List svg) async {
+    final web.Blob blob = web.Blob([svg.toJS].toJS, web.BlobPropertyBag(type: 'image/svg+xml'));
+    final String url = web.URL.createObjectURL(blob);
+    try {
+      final web.HTMLImageElement image = web.HTMLImageElement()..src = url;
+      await image.decode().toDart.timeout(const Duration(seconds: 15));
+      final int width = image.naturalWidth;
+      final int height = image.naturalHeight;
+      if (width <= 0 || height <= 0 || width * height > maxPixels || width > 16384 || height > 16384) {
+        throw Problem.limit;
+      }
+      final web.HTMLCanvasElement canvas = web.HTMLCanvasElement()
+        ..width = width
+        ..height = height;
+      final web.CanvasRenderingContext2D context = canvas.getContext('2d') as web.CanvasRenderingContext2D;
+      context.drawImage(image, 0, 0, width.toDouble(), height.toDouble());
+      final Uint8ClampedList data = context.getImageData(0, 0, width, height).data.toDart;
+      return Image.fromRgba(bytes: Uint8List.sublistView(data), width: width, height: height, copy: false);
+    } finally {
+      web.URL.revokeObjectURL(url);
+    }
+  }
+
+  /// Bounds both the lifetime and memory retained by a portable codec job.
+  Future<Product> _work(List<Object> request) async {
+    final web.Worker worker = web.Worker('convert_worker.js'.toJS);
+    final Completer<Product> result = Completer();
+    try {
+      worker.onmessage = ((web.MessageEvent event) {
+        if (result.isCompleted) return;
+        if (event.data == null) {
+          result.completeError(request.first == 'trace' ? Problem.trace : Problem.unsupported);
+          return;
+        }
+        final List<JSAny?> values = (event.data as JSArray).toDart;
+        result.complete((
+          bytes: (values[0] as JSUint8Array).toDart,
+          width: (values[1] as JSNumber).toDartInt,
+          height: (values[2] as JSNumber).toDartInt,
+        ));
+      }).toJS;
+      worker.onerror = ((web.Event event) {
+        if (!result.isCompleted) result.completeError(Problem.unsupported);
+      }).toJS;
+      worker.postMessage(request.jsify());
+      return await result.future.timeout(const Duration(minutes: 1));
+    } finally {
+      worker.terminate();
+    }
+  }
+}

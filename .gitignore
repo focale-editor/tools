@@ -1,0 +1,11 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+coverage/
+.idea/
+*.iml
+.DS_Store
+node_modules/
+__pycache__/
+
+lib/i18n/*.g.dart

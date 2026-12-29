@@ -1,0 +1,49 @@
+{
+  "name": "Italiano",
+  "heading": "Convertitore di immagini",
+  "description": "Converti foto e illustrazioni direttamente nel browser senza inviare i file a un server.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG e altri",
+  "title": "Convertire {source} in {target}",
+  "labels(map)": {
+    "editor": "Apri Focale",
+    "formats": "Formati supportati",
+    "drop": "Trascina i file qui",
+    "paste": "oppure incolla un’immagine dagli appunti",
+    "select": "Scegli i file",
+    "privacy": "I file rimangono sul dispositivo",
+    "limit": "20 file · 64 MiB per file",
+    "loading": "Apertura del convertitore…",
+    "error": "Impossibile avviare il convertitore. Ricarica la pagina per riprovare.",
+    "javascript": "Attiva JavaScript per convertire i file in locale.",
+    "popular": "Conversioni più comuni",
+    "input": "Ingresso",
+    "output": "Uscita",
+    "details": "Limite di 24 megapixel. Le immagini vengono esportate a 8 bit senza metadati. Per le animazioni viene convertito solo il primo fotogramma. I file PSD e PSB richiedono un’immagine composita salvata. La conversione tra SVG e SVGZ conserva il documento. Le altre immagini vengono vettorializzate in un solo colore.",
+    "discover": "Scopri Focale",
+    "licenses": "Licenze e codice sorgente",
+    "language": "Lingua",
+    "back": "Torna al convertitore"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Apri le foto del telefono su più dispositivi. Le aree trasparenti diventano bianche nel JPEG.",
+    "png-to-webp": "Regola la compressione per il web mantenendo le aree trasparenti.",
+    "psd-to-png": "Estrai l’immagine composita salvata nel file di Photoshop. I livelli restano nell’originale.",
+    "svg-to-png": "Esporta l’illustrazione nelle dimensioni originali con i caratteri disponibili nel browser.",
+    "png-to-svg": "Trasforma un logo o un disegno al tratto in tracciati neri modificabili. Regola la soglia prima di esportare.",
+    "jxl-to-png": "Apri i file JPEG XL in più applicazioni. Il primo fotogramma viene esportato a 8 bit."
+  },
+  "notices(map)": {
+    "summary": "Il codice sorgente di Focale Convert è disponibile su GitHub.",
+    "license": "Leggi la licenza",
+    "components": "Componenti condivisi",
+    "shared": "Codice Dart condiviso con Focale",
+    "theme": "Tema del sito",
+    "dependencies": "Pacchetti Flutter e Dart",
+    "fonts": "Caratteri",
+    "codecs": "Codec per immagini",
+    "codecLegal": "Il modulo WebAssembly include libheif e libde265 con licenza LGPL-3.0 o successiva.",
+    "codecNotices": "Licenze dei codec",
+    "rebuild": "Compilazione e sostituzione",
+    "module": "Percorso del modulo"
+  }
+}

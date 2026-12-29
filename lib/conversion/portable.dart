@@ -1,0 +1,107 @@
+import 'dart:typed_data';
+
+import 'package:focale_convert/shared/pixel_outline.dart';
+import 'package:imcodec_native/imcodec_native.dart' as img;
+import 'package:psdkit/psdkit.dart';
+import 'package:svgkit/svgkit.dart';
+
+/// Upper bound for an individual file before reading its bytes.
+const int maxInputBytes = 64 * 1024 * 1024;
+
+/// Maximum number of RGBA pixels in a decoded canvas.
+const int maxPixels = 24000000;
+
+/// Upper bound for encoded images held in memory.
+const int maxOutputBytes = 96 * 1024 * 1024;
+
+/// Rejects empty or oversized input before the codecs allocate memory.
+void checkBytes(Uint8List bytes) {
+  if (bytes.isEmpty || bytes.length > maxInputBytes) throw const FormatException('Invalid input size');
+}
+
+/// Whether the input carries the Photoshop file signature.
+bool isPhotoshop(Uint8List input) => input.length >= 4 && ByteData.sublistView(input).getUint32(0) == 0x38425053;
+
+/// Decodes a stored composite or a portable raster on the calling thread.
+img.Image decodePortable(Uint8List bytes) {
+  checkBytes(bytes);
+  if (isPhotoshop(bytes)) {
+    final PsdDocument document = PsdCodec.decode(
+      bytes,
+      options: const PsdReadOptions(
+        lazyPixels: true,
+        maxPixels: maxPixels,
+        maxDecodedBytes: maxPixels * 8,
+        maxTotalDecodedBytes: maxPixels * 8,
+        maxLayers: 4096,
+      ),
+    );
+    final PsdRgbaImage merged = PsdPixels.decodeMerged(document);
+    return img.Image.fromRgba(width: merged.width, height: merged.height, bytes: merged.bytes, copy: false);
+  }
+  return switch (img.ImageFormat.sniff(bytes)) {
+    img.ImageFormat.gif => img.decodeGif(bytes, options: const img.GifDecodeOptions(maxPixels: maxPixels)),
+    img.ImageFormat.bmp => img.decodeBmp(bytes, options: const img.BmpDecodeOptions(maxPixels: maxPixels)),
+    img.ImageFormat.tga => img.decodeTga(bytes, options: const img.TgaDecodeOptions(maxPixels: maxPixels)),
+    _ => throw const FormatException('Unsupported image'),
+  };
+}
+
+/// Limits include decompressed XML as well as compressed input.
+const SvgLimits _limits = SvgLimits(maxBytes: 8 * 1024 * 1024, maxNodes: 100000, maxDepth: 96);
+
+/// Preserves SVG markup and switches its envelope without executing it.
+///
+/// The result is a document, not sanitized HTML. Never inline it in a page.
+Uint8List transcodeSvg(Uint8List source, {required bool compressed}) {
+  final SvgCodec codec = SvgCodec(compressed: compressed, limits: _limits);
+  return codec.encode(codec.decode(source));
+}
+
+/// Traces dark pixels into closed, editable SVG paths with transparent holes.
+///
+/// The threshold is evaluated against the appearance on white. Exact pixel
+/// boundaries work best on small logos and high-contrast line drawings.
+Uint8List tracePicture(img.Image image, {required int threshold, required bool compressed}) {
+  RangeError.checkValueInInterval(threshold, 1, 254, 'threshold');
+  final int w = image.width;
+  final int h = image.height;
+  if (w * h > maxPixels) throw const FormatException('Too many pixels');
+  final Uint8List rgba = image.bytes;
+  final Uint8List mask = Uint8List(w * h);
+  for (int i = 0; i < mask.length; i++) {
+    final int p = i * 4;
+    final int alpha = rgba[p + 3];
+    final double gray = rgba[p] * .2126 + rgba[p + 1] * .7152 + rgba[p + 2] * .0722;
+    if ((255 - gray) * alpha >= (255 - threshold) * 255) mask[i] = 1;
+  }
+  int edges = 0;
+  for (int i = 0; i < mask.length; i++) {
+    if (mask[i] == 0) continue;
+    final int sides =
+        (i < w || mask[i - w] == 0 ? 1 : 0) |
+        (i % w == w - 1 || mask[i + 1] == 0 ? 2 : 0) |
+        (i >= mask.length - w || mask[i + w] == 0 ? 4 : 0) |
+        (i % w == 0 || mask[i - 1] == 0 ? 8 : 0);
+    // Keep occupancy in bit zero while storing the exposed sides.
+    mask[i] = 1 | (sides << 1);
+    edges += PixelOutlineTracer.edgesOf(sides);
+    if (edges > 262144) throw const FormatException('Too many contour edges');
+  }
+  if (edges == 0) throw const FormatException('No dark pixels');
+  final PixelOutlineTracer graph = PixelOutlineTracer(left: 0, top: 0, right: w, bottom: h, edges: edges);
+  for (int i = 0; i < mask.length; i++) {
+    final int sides = mask[i] >> 1;
+    if (sides != 0) graph.add(i % w, i ~/ w, sides);
+  }
+  final StringBuffer paths = StringBuffer();
+  for (final List<String> contour in graph.contours((x, y) => '${x.toInt()} ${y.toInt()}')) {
+    paths.write('M${contour.join(' ')}Z');
+  }
+  final SvgDocument document = SvgDocument.parse(
+    source:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="$w" height="$h" viewBox="0 0 $w $h"><path fill-rule="evenodd" d="$paths"/></svg>',
+    limits: _limits,
+  );
+  return SvgCodec(compressed: compressed, limits: _limits).encode(document);
+}

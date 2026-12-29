@@ -1,0 +1,49 @@
+{
+  "name": "Español",
+  "heading": "Conversor de imágenes",
+  "description": "Convierte fotos e ilustraciones directamente en el navegador sin enviar archivos a un servidor.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG y más",
+  "title": "Convertir {source} a {target}",
+  "labels(map)": {
+    "editor": "Abrir Focale",
+    "formats": "Formatos compatibles",
+    "drop": "Suelta los archivos aquí",
+    "paste": "o pega una imagen del portapapeles",
+    "select": "Seleccionar archivos",
+    "privacy": "Los archivos se quedan en tu dispositivo",
+    "limit": "20 archivos · 64 MiB por archivo",
+    "loading": "Abriendo el conversor…",
+    "error": "No se pudo iniciar el conversor. Vuelve a cargar la página.",
+    "javascript": "Activa JavaScript para convertir los archivos en tu dispositivo.",
+    "popular": "Conversiones populares",
+    "input": "Entrada",
+    "output": "Salida",
+    "details": "Límite de 24 megapíxeles. Las imágenes se exportan en 8 bits sin metadatos. Solo se convierte el primer fotograma de las animaciones. Los archivos PSD y PSB requieren una imagen combinada guardada. La conversión entre SVG y SVGZ conserva el documento. Las demás imágenes se vectorizan en un solo color.",
+    "discover": "Descubrir Focale",
+    "licenses": "Licencias y código fuente",
+    "language": "Idioma",
+    "back": "Volver al conversor"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Abre las fotos del móvil en más dispositivos. Las zonas transparentes del JPEG quedarán blancas.",
+    "png-to-webp": "Ajusta la compresión para la web y conserva las zonas transparentes.",
+    "psd-to-png": "Extrae la imagen combinada guardada en el archivo de Photoshop. Las capas se mantienen en el original.",
+    "svg-to-png": "Exporta la ilustración a su tamaño original con las fuentes disponibles en el navegador.",
+    "png-to-svg": "Convierte un logotipo o un dibujo de líneas en trazados negros editables. Ajusta el umbral antes de exportar.",
+    "jxl-to-png": "Abre archivos JPEG XL en más aplicaciones. El primer fotograma se exporta en 8 bits."
+  },
+  "notices(map)": {
+    "summary": "El código fuente de Focale Convert está disponible en GitHub.",
+    "license": "Leer la licencia",
+    "components": "Componentes compartidos",
+    "shared": "Código Dart compartido con Focale",
+    "theme": "Tema del sitio web",
+    "dependencies": "Paquetes de Flutter y Dart",
+    "fonts": "Fuentes",
+    "codecs": "Códecs de imagen",
+    "codecLegal": "El módulo WebAssembly incluye libheif y libde265 bajo la licencia LGPL-3.0 o posterior.",
+    "codecNotices": "Licencias de los códecs",
+    "rebuild": "Compilación y sustitución",
+    "module": "Ubicación del módulo"
+  }
+}

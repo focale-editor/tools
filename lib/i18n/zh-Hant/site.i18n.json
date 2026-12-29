@@ -1,0 +1,49 @@
+{
+  "name": "繁體中文",
+  "heading": "圖片格式轉換器",
+  "description": "直接在瀏覽器中轉換相片和插圖，無須將檔案上傳至伺服器。",
+  "types": "PNG、JPEG、WebP、HEIC、PSD、SVG 等",
+  "title": "{source} 轉 {target}",
+  "labels(map)": {
+    "editor": "開啟 Focale",
+    "formats": "支援的格式",
+    "drop": "將檔案拖放至此處",
+    "paste": "或從剪貼簿貼上圖片",
+    "select": "選擇檔案",
+    "privacy": "檔案會留在你的裝置上",
+    "limit": "最多 20 個檔案，每個不超過 64 MiB",
+    "loading": "正在開啟轉換器…",
+    "error": "無法啟動轉換器，請重新載入頁面再試一次。",
+    "javascript": "請啟用 JavaScript 以在本機轉換檔案。",
+    "popular": "熱門轉換",
+    "input": "輸入",
+    "output": "輸出",
+    "details": "圖片上限為 2,400 萬像素。匯出為不含中繼資料的 8 位元圖片。動畫只會轉換第一個影格。PSD 和 PSB 檔案須包含已儲存的合併影像。SVG 和 SVGZ 互轉時會保留文件內容。其他圖片會轉為單色向量圖。",
+    "discover": "認識 Focale",
+    "licenses": "授權條款與原始碼",
+    "language": "語言",
+    "back": "返回轉換器"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "讓更多裝置能開啟手機拍攝的相片。JPEG 的透明區域會變成白色。",
+    "png-to-webp": "調整壓縮品質以便在網頁上發佈，同時保留透明區域。",
+    "psd-to-png": "擷取 Photoshop 檔案中儲存的合併影像。原始檔案的圖層會保留。",
+    "svg-to-png": "使用瀏覽器中可用的字型，依原始尺寸匯出插圖。",
+    "png-to-svg": "將標誌或線稿轉換成可編輯的黑色路徑。匯出前可調整臨界值。",
+    "jxl-to-png": "讓更多應用程式能開啟 JPEG XL 圖片。第一個影格會以 8 位元色深匯出。"
+  },
+  "notices(map)": {
+    "summary": "可在 GitHub 上查看 Focale Convert 的原始碼。",
+    "license": "閱讀授權條款",
+    "components": "共用元件",
+    "shared": "與 Focale 共用的 Dart 程式碼",
+    "theme": "網站佈景主題",
+    "dependencies": "Flutter 和 Dart 套件",
+    "fonts": "字型",
+    "codecs": "影像編解碼器",
+    "codecLegal": "WebAssembly 模組包含以 LGPL-3.0 或更新版本授權的 libheif 和 libde265。",
+    "codecNotices": "編解碼器授權條款",
+    "rebuild": "建置與替換說明",
+    "module": "模組位置"
+  }
+}

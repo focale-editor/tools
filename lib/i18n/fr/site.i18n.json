@@ -1,0 +1,49 @@
+{
+  "name": "Français",
+  "heading": "Convertisseur d’images",
+  "description": "Convertissez vos photos et vos illustrations directement dans votre navigateur, sans envoyer vos fichiers à un serveur.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG et plus",
+  "title": "Convertir {source} en {target}",
+  "labels(map)": {
+    "editor": "Ouvrir Focale",
+    "formats": "Formats pris en charge",
+    "drop": "Déposez vos fichiers ici",
+    "paste": "ou collez une image",
+    "select": "Choisir des fichiers",
+    "privacy": "Vos fichiers restent sur votre appareil",
+    "limit": "20 fichiers · 64 Mio par fichier",
+    "loading": "Ouverture du convertisseur…",
+    "error": "Le convertisseur n’a pas pu démarrer. Rechargez la page pour réessayer.",
+    "javascript": "Activez JavaScript pour convertir des fichiers localement.",
+    "popular": "Conversions populaires",
+    "input": "Entrée",
+    "output": "Sortie",
+    "details": "Limite de 24 mégapixels. Les images sont exportées en 8 bits, sans métadonnées. Seule la première image des animations est convertie. Les fichiers PSD et PSB nécessitent une image fusionnée. Le passage entre SVG et SVGZ conserve le contenu du document. La vectorisation des autres images est monochrome.",
+    "discover": "Découvrir Focale",
+    "licenses": "Licences et sources",
+    "language": "Langue",
+    "back": "Retour au convertisseur"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Ouvrez vos photos de téléphone sur davantage d’appareils. La transparence sera remplacée par du blanc.",
+    "png-to-webp": "Ajustez la compression pour le Web tout en conservant les zones transparentes.",
+    "psd-to-png": "Extrayez l’image fusionnée d’un fichier Photoshop. Les calques restent dans l’original.",
+    "svg-to-png": "Exportez l’illustration à sa taille d’origine avec les polices disponibles dans votre navigateur.",
+    "png-to-svg": "Vectorisez un logo ou un dessin en tracés noirs modifiables. Réglez le seuil avant l’export.",
+    "jxl-to-png": "Ouvrez un JPEG XL dans davantage d’applications. La première image sera exportée en couleurs 8 bits."
+  },
+  "notices(map)": {
+    "summary": "Le code source de Focale Convert est disponible sur GitHub.",
+    "license": "Lire la licence",
+    "components": "Composants partagés",
+    "shared": "Code Dart partagé avec Focale",
+    "theme": "Thème du site",
+    "dependencies": "Paquets Flutter et Dart",
+    "fonts": "Polices",
+    "codecs": "Codecs d’images",
+    "codecLegal": "Le module WebAssembly inclut libheif et libde265 sous licence LGPL-3.0 ou ultérieure.",
+    "codecNotices": "Licences des codecs",
+    "rebuild": "Compilation et remplacement",
+    "module": "Emplacement du module"
+  }
+}

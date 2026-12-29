@@ -1,0 +1,166 @@
+// Run with Playwright and a local release build. Set EDITOR_ORIGIN to exercise
+// the optional, separately built Focale Web handoff.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const origin = process.env.CONVERT_ORIGIN || "http://127.0.0.1:8768";
+const editorOrigin = process.env.EDITOR_ORIGIN;
+const source = {
+  name: "mark.svg",
+  mimeType: "image/svg+xml",
+  buffer: Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96"><path d="M22 18h90v60H22Z"/><circle fill="white" cx="70" cy="48" r="15"/></svg>',
+  ),
+};
+
+async function checkLanguages(browser) {
+  const page = await browser.newPage({
+    locale: "zh-TW",
+    viewport: { width: 390, height: 844 },
+  });
+  await page.goto(origin + "/?ref=test#formats");
+  await page.waitForURL(origin + "/zh-Hant/?ref=test#formats");
+  const menu = page.locator(".locale summary");
+  await menu.click();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".locale").getAttribute("open"), null);
+  await menu.click();
+  await page.locator('a[hreflang="fr"]').click();
+  await page.waitForURL(origin + "/fr/");
+  await page.goto(origin + "/");
+  await page.waitForURL(origin + "/fr/");
+  await page.locator("footer a:last-child").click();
+  await page.waitForURL(origin + "/fr/notices/");
+  await menu.click();
+  await page.locator('a[hreflang="ja"]').click();
+  await page.waitForURL(origin + "/ja/notices/");
+  assert.equal(await page.locator("flutter-view").count(), 0);
+  const repository = page.getByRole("link", { name: "Github", exact: true });
+  assert.equal(
+    await repository.getAttribute("href"),
+    "https://github.com/focale-editor/convert",
+  );
+  assert.equal(await page.locator("a[download]").count(), 0);
+  await page.close();
+}
+
+async function check(browser, directory) {
+  const page = await browser.newPage({
+    viewport: { width: 1366, height: 960 },
+    acceptDownloads: true,
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (req) => {
+    if (
+      !["blob:", "data:"].includes(new URL(req.url()).protocol) &&
+      (new URL(req.url()).origin !== new URL(origin).origin ||
+        req.method() !== "GET")
+    )
+      errors.push(req.method() + " " + req.url());
+  });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  async function press(name) {
+    const target = button(name);
+    await target.waitFor();
+    await target.scrollIntoViewIfNeeded();
+    const bounds = await target.boundingBox();
+    assert.ok(bounds);
+    await page.mouse.click(
+      bounds.x + bounds.width / 2,
+      bounds.y + bounds.height / 2,
+    );
+  }
+  async function open(route, files) {
+    await page.goto(origin + "/fr/" + route);
+    assert.equal(await page.locator("flutter-view").count(), 0);
+    await page.setInputFiles("#input", files);
+    await page.locator("flt-semantics-placeholder").evaluate((e) => e.click());
+    await button("Convertir").waitFor();
+  }
+  async function download(label = "Télécharger") {
+    await press("Convertir");
+    await button(label).waitFor();
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      press(label),
+    ]);
+    const location = path.join(directory, file.suggestedFilename());
+    await file.saveAs(location);
+    return location;
+  }
+  await open("svg-to-png/", source);
+  const png = await download();
+  const data = await fs.readFile(png);
+  assert.equal(data.readUInt32BE(16), 160);
+  assert.equal(data.readUInt32BE(20), 96);
+  await open("png-to-svg/", png);
+  const vector = await fs.readFile(await download(), "utf8");
+  assert.match(vector, /<path /);
+  assert.doesNotMatch(vector, /<image/);
+  assert.equal(vector.match(/M/g).length, 2);
+  if (editorOrigin) {
+    const [editor] = await Promise.all([
+      page.waitForEvent("popup"),
+      press("Modifier l’original dans Focale"),
+    ]);
+    await editor.waitForURL(editorOrigin + "/", { timeout: 60000 });
+    await editor.waitForFunction(async (size) => {
+      const root = await navigator.storage.getDirectory();
+      try {
+        const store = await root.getDirectoryHandle("focale");
+        const docs = await store.getDirectoryHandle("documents");
+        for await (const dir of docs.values()) {
+          for await (const entry of dir.values()) {
+            if (
+              entry.kind === "file" &&
+              entry.name === "mark.png" &&
+              (await entry.getFile()).size === size
+            )
+              return true;
+          }
+        }
+      } catch (error) {
+        if (error.name !== "NotFoundError") throw error;
+      }
+      return false;
+    }, data.length);
+    await editor.close();
+  }
+  const outputs = [];
+  for (const name of ["HEIC", "AVIF", "WebP", "JXL", "TIFF", "QOI", "SVGZ"]) {
+    await press(name);
+    outputs.push(await download());
+  }
+  await open("heic-to-jpg/", outputs);
+  const zip = await fs.readFile(await download("Télécharger le ZIP"));
+  assert.equal(zip.readUInt16LE(zip.length - 12), outputs.length);
+  assert.ok(zip.includes(Buffer.from("mark (7).jpg")));
+  await press("Tout effacer");
+  await page.locator("#pick").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setInputFiles("#input", png);
+  await button("Convertir").waitFor();
+  await page.locator("#workspace").scrollIntoViewIfNeeded();
+  const jpg = await fs.readFile(await download());
+  assert.equal(jpg.readUInt16BE(0), 0xffd8);
+  assert.deepEqual(errors, []);
+}
+
+(async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "focale-convert-"));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
+  try {
+    await checkLanguages(browser);
+    await check(browser, directory);
+    console.log("Browser conversions, downloads and network checks passed.");
+  } finally {
+    await browser.close();
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
