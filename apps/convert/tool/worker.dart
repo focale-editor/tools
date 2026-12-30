@@ -14,10 +14,10 @@ import 'package:web/web.dart' as web;
 /// Runs one portable operation per dedicated worker. No DOM is available here.
 void main() {
   final web.DedicatedWorkerGlobalScope scope = globalContext as web.DedicatedWorkerGlobalScope;
-  scope.onmessage = ((web.MessageEvent event) async {
+  scope.onmessage = ((web.MessageEvent event) {
     try {
       final List<Object?> args = event.data.dartify() as List<Object?>;
-      final (Uint8List bytes, int width, int height) = await _perform(args);
+      final (Uint8List bytes, int width, int height) = _perform(args);
       final JSUint8Array data = bytes.toJS;
       scope.postMessage([data, width.toJS, height.toJS].toJS, [bytes.buffer.toJS].toJS);
     } on Object {
@@ -27,7 +27,7 @@ void main() {
 }
 
 /// Returns exact buffer views for transfer back to the main thread.
-Future<(Uint8List, int, int)> _perform(List<Object?> args) async {
+(Uint8List, int, int) _perform(List<Object?> args) {
   if (args.first == 'zip') {
     return (
       packFiles([for (final item in args.skip(1).cast<List<Object?>>()) (item[0] as String, item[1] as Uint8List)]),
@@ -54,7 +54,7 @@ Future<(Uint8List, int, int)> _perform(List<Object?> args) async {
     case 'trace':
       final Image image = Image.fromRgba(bytes: source, width: args[2] as int, height: args[3] as int, copy: false);
       if (args.first == 'fvector') return (traceProject(image, args[4] as int), image.width, image.height);
-      if (args.first == 'pdf') return (await encodePdf(image), image.width, image.height);
+      if (args.first == 'pdf') return (encodePdf(image), image.width, image.height);
       if (args.first == 'encode') {
         return (encodePortable(image, OutputFormat.values.byName(args[4] as String)), image.width, image.height);
       }

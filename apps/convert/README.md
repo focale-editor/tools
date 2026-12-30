@@ -100,7 +100,8 @@ Several Focale packages do the conversion:
 - [SvgKit](https://github.com/focale-editor/svgkit) reads and writes SVG and SVGZ.
 
 [PDF.js](https://github.com/mozilla/pdf.js) renders PDF and compatible Illustrator
-pages. The [pdf](https://pub.dev/packages/pdf) package writes PDF documents.
+pages. [PdfCore](https://github.com/focale-editor/pdfcore) writes PDF documents
+at 96 dpi and preserves image transparency.
 
 ## Development
 

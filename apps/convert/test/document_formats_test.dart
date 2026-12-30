@@ -9,6 +9,7 @@ import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/projects.dart';
 import 'package:imcodec/imcodec.dart' as img;
+import 'package:pdfcore/pdfcore.dart';
 import 'package:psdkit/psdkit.dart';
 import 'package:test/test.dart';
 import 'package:xcfkit/xcfkit_compression.dart';
@@ -97,9 +98,40 @@ void main() {
       throwsFormatException,
     );
   });
-  test('PDF output is a genuine PDF container', () async {
-    expect(isPdf(await encodePdf(_sample())), isTrue);
+  test('PDF uses a single 96 dpi page and preserves straight RGB and alpha', () {
+    final img.Image image = _sample()..setPixelRgba(2, 0, 184, 128, 16, 99);
+    final Uint8List bytes = encodePdf(image);
+    expect(isPdf(bytes), isTrue);
     expect(isPdf(utf8.encode('%!PS-Adobe')), isFalse);
+    final PdfDocument pdf = const PdfCodec().decode(bytes);
+    final PdfArray box = pdf.pages.single.inherited['MediaBox'] as PdfArray;
+    expect(box.values.cast<PdfNumber>().map((v) => v.value), [0, 0, 12, 9]);
+    final PdfEditor editor = PdfEditor(document: pdf);
+    final PdfName name =
+        editor.pageOperations(pageIndex: 0).singleWhere((op) => op.operator == 'Do').operands.single as PdfName;
+    final PdfStream rgb = editor.pageResource(pageIndex: 0, category: 'XObject', name: name.value) as PdfStream;
+    final PdfStream mask = pdf.resolve(rgb.dictionary['SMask']!) as PdfStream;
+    expect(pdf.decodeStream(rgb).take(9), [255, 0, 0, 0, 0, 255, 184, 128, 16]);
+    expect(pdf.decodeStream(mask).take(4), [255, 255, 99, 0]);
+  });
+  test('PDF strips cover every row in order, including a partial last strip', () {
+    final img.Image image = img.Image(width: 1024, height: 1025);
+    image.bytes.fillRange(0, image.bytes.length, 255);
+    image.setPixelRgba(0, 1024, 12, 34, 56, 78);
+    final PdfDocument pdf = const PdfCodec().decode(encodePdf(image));
+    final PdfEditor editor = PdfEditor(document: pdf);
+    final List<PdfOperation> program = editor.pageOperations(pageIndex: 0);
+    expect(program.map((op) => op.operator), ['q', 'cm', 'Do', 'Q', 'q', 'cm', 'Do', 'Q']);
+    expect(program[1].operands.cast<PdfNumber>().map((v) => v.value), [768, 0, 0, 768, 0, .75]);
+    expect(program[5].operands.cast<PdfNumber>().map((v) => v.value), [768, 0, 0, .75, 0, 0]);
+    PdfStream strip(int index) =>
+        editor.pageResource(pageIndex: 0, category: 'XObject', name: (program[index].operands.single as PdfName).value)
+            as PdfStream;
+    expect(strip(2).dictionary['SMask'], isNull);
+    final PdfStream last = strip(6);
+    expect(last.dictionary.integer('Height'), 1);
+    expect(pdf.decodeStream(last).take(3), [12, 34, 56]);
+    expect(pdf.decodeStream(pdf.resolve(last.dictionary['SMask']!) as PdfStream).first, 78);
   });
   for (final OutputFormat output in OutputFormat.values.where((format) => format.animation)) {
     test('two frames, their timing and a loop survive export to ${output.name}', () {

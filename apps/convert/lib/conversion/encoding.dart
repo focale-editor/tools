@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:animcodec/animcodec.dart' as anim;
@@ -5,8 +6,7 @@ import 'package:focale_convert/conversion/formats.dart';
 import 'package:focale_convert/conversion/limits.dart';
 import 'package:focale_convert/conversion/projects.dart';
 import 'package:imcodec/imcodec.dart' as img;
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pdf;
+import 'package:pdfcore/pdfcore.dart';
 import 'package:psdkit/psdkit.dart';
 import 'package:xcfkit/xcfkit.dart';
 
@@ -98,18 +98,51 @@ Uint8List encodePortable(img.Image image, OutputFormat format) {
   return result;
 }
 
-/// Places a raster at the same physical size used when opening PDF pages.
-Future<Uint8List> encodePdf(img.Image image) async {
+/// Places a raster at the same 96 dpi used when opening PDF pages.
+///
+/// Bound the RGB and alpha buffers even for a 24 MP image, whose entire
+/// RGB plane would exceed PdfCore's default limit for a single stream.
+Uint8List encodePdf(img.Image image) {
   if (image.width > maxPixels ~/ image.height) throw const FormatException('Too many pixels');
-  final pdf.Document document = pdf.Document();
-  final pdf.RawImage pixels = pdf.RawImage(bytes: image.bytes, width: image.width, height: image.height);
-  document.addPage(
-    pdf.Page(
-      pageFormat: PdfPageFormat(image.width * .75, image.height * .75, marginAll: 0),
-      build: (_) => pdf.Image(pixels, fit: pdf.BoxFit.fill, width: image.width * .75, height: image.height * .75),
+  const double pointsPerPixel = 72 / 96;
+  final double width = image.width * pointsPerPixel;
+  final int rowsPerStrip = math.max(1, (1024 * 1024) ~/ image.width);
+  final PdfEditor editor = PdfEditor(document: PdfDocument.fromPages(pages: []));
+  final Map<String, PdfReference> images = {};
+  final List<PdfOperation> operations = [];
+  for (int top = 0; top < image.height; top += rowsPerStrip) {
+    final int rows = math.min(rowsPerStrip, image.height - top);
+    final int start = top * image.width * 4;
+    final String name = 'Im${images.length}';
+    images[name] = editor.addRgbaImage(
+      width: image.width,
+      height: rows,
+      rgba: Uint8List.sublistView(image.bytes, start, start + rows * image.width * 4),
+    );
+    // PDF positions each strip from the bottom of the page.
+    final double bottom = (image.height - top - rows) * pointsPerPixel;
+    operations.addAll([
+      PdfOperation(operator: 'q'),
+      PdfOperation(
+        operator: 'cm',
+        operands: [
+          for (final num value in [width, 0, 0, rows * pointsPerPixel, 0, bottom]) PdfNumber(value: value),
+        ],
+      ),
+      PdfOperation(
+        operator: 'Do',
+        operands: [PdfName(value: name)],
+      ),
+      PdfOperation(operator: 'Q'),
+    ]);
+  }
+  editor.insertPage(
+    page: PdfPageSource(
+      width: width,
+      height: image.height * pointsPerPixel,
+      content: PdfContent.encode(operations),
+      resources: PdfDictionary(values: {'XObject': PdfDictionary(values: images)}),
     ),
   );
-  final Uint8List bytes = await document.save();
-  if (bytes.length > maxOutputBytes) throw const FormatException('Output too large');
-  return bytes;
+  return const PdfCodec(limits: PdfLimits(maxFileBytes: maxOutputBytes)).encode(editor.document);
 }
