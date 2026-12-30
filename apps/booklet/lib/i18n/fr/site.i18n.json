@@ -1,0 +1,20 @@
+{
+  "heading": "Créateur de livrets PDF",
+  "description": "Préparez votre PDF pour l’impression recto verso et vérifiez chaque feuille avant le pliage, directement dans votre navigateur.",
+  "title": "Imprimer un livret {target} sur du papier {source}",
+  "labels(map)": {
+    "drop": "Déposez vos PDF ici",
+    "paste": "ou collez un PDF depuis le presse-papiers",
+    "select": "Choisir des PDF",
+    "example": "Essayer avec un exemple",
+    "limit": "20 PDF · 64 Mio · 1 000 pages",
+    "loading": "Ouverture du PDF…",
+    "error": "Impossible de démarrer. Rechargez la page pour réessayer.",
+    "javascript": "Activez JavaScript pour préparer votre livret.",
+    "popular": "Formats de papier et de livret",
+    "formats": "Comment imprimer votre livret",
+    "details": "Imprimez à taille réelle, une page PDF par face. Désactivez le mode livret de l’imprimante.",
+    "back": "Retour à Booklet"
+  },
+  "summary": "Le code source de Focale Booklet est disponible sur GitHub."
+}

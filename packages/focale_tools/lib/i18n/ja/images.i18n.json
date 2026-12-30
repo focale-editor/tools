@@ -1,0 +1,21 @@
+{
+  "add": "追加",
+  "archive": "ZIP をダウンロード",
+  "archiveError": "ZIP を作成できませんでした。個別にダウンロードしてください。",
+  "cancel": "キャンセル",
+  "clear": "すべて削除",
+  "depth": "色深度はチャンネルあたり8ビットに下がります。",
+  "files": "ファイル",
+  "format": "出力形式",
+  "limit": "1 ファイル 64 MiB まで、最大 20 ファイルを選択してください。",
+  "metadata": "メタデータは削除されます。",
+  "noPreview": "プレビューを表示できません",
+  "outputLimit": "合計が 96 MiB を超えています。ファイル数を減らすか画質を下げてください。",
+  "quality": "画質",
+  "remove": "{file} を削除",
+  "save": "ダウンロード",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "透明部分は白になります。",
+  "unsupported": "未対応の形式、破損したファイル、または大きすぎる画像です。"
+}

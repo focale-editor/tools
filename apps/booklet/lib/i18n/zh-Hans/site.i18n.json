@@ -1,0 +1,20 @@
+{
+  "heading": "PDF 小册子制作工具",
+  "description": "直接在浏览器中为双面打印重新排列 PDF 页面，折叠前可预览每张纸的正反面。",
+  "title": "用 {source} 纸打印 {target} 小册子",
+  "labels(map)": {
+    "drop": "将 PDF 拖放到这里",
+    "paste": "或从剪贴板粘贴 PDF",
+    "select": "选择 PDF",
+    "example": "试用示例文件",
+    "limit": "20 个文件 · 64 MiB · 1,000 页",
+    "loading": "正在打开 PDF…",
+    "error": "无法启动，请重新加载页面。",
+    "javascript": "请启用 JavaScript 以制作小册子。",
+    "popular": "纸张和成品尺寸",
+    "formats": "如何打印小册子",
+    "details": "关闭打印机的小册子模式，以实际大小打印，每面一页 PDF。",
+    "back": "返回 Booklet"
+  },
+  "summary": "可在 GitHub 上查看 Focale Booklet 的源代码。"
+}

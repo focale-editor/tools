@@ -1,0 +1,22 @@
+{
+  "heading": "Image compressor",
+  "description": "Reduce image file sizes and compare the result in your browser. Your pictures stay on your device.",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "Compressing…",
+    "error": "Could not start. Reload the page to try again.",
+    "javascript": "Enable JavaScript to compress images locally.",
+    "popular": "Compress by format",
+    "details": "Still images up to 24 megapixels. Re-encoded files use 8 bits per channel and omit metadata and colour profiles.",
+    "back": "Back to Compress",
+    "png": "Lossless pixel compression at the original dimensions. A well-optimized file may already be smaller.",
+    "lossy": "Adjust the quality or set a maximum file size. Dimensions change only with your permission."
+  },
+  "guides(map)": {
+    "compress-jpeg": "Compress JPEG",
+    "compress-png": "Compress PNG",
+    "compress-webp": "Compress WebP",
+    "compress-avif": "Compress AVIF"
+  },
+  "summary": "The source code for Focale Compress is available on GitHub."
+}

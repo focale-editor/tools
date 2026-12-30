@@ -1,0 +1,28 @@
+{
+  "name": "English",
+  "common(map)": {
+    "editor": "Open Focale",
+    "privacy": "Your files stay on your device",
+    "discover": "Discover Focale",
+    "licenses": "Licenses and sources",
+    "language": "Language",
+    "license": "Read the license",
+    "components": "Shared components",
+    "shared": "Dart code shared with Focale",
+    "theme": "Website theme",
+    "dependencies": "Flutter and Dart packages",
+    "fonts": "Fonts"
+  },
+  "images(map)": {
+    "formats": "Supported formats",
+    "drop": "Drop your files here",
+    "paste": "or paste an image from the clipboard",
+    "select": "Choose files",
+    "limit": "20 files · 64 MiB per file",
+    "codecs": "Image codecs",
+    "codecLegal": "The WebAssembly module includes libheif and libde265 under LGPL-3.0-or-later.",
+    "codecNotices": "Codec licenses",
+    "rebuild": "Build and replacement instructions",
+    "module": "Module location"
+  }
+}

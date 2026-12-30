@@ -1,0 +1,29 @@
+{
+  "heading": "Conversor de imágenes",
+  "description": "Convierte fotos e ilustraciones directamente en el navegador sin enviar archivos a un servidor.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG y más",
+  "title": "Convertir {source} a {target}",
+  "labels(map)": {
+    "loading": "Abriendo el conversor…",
+    "error": "No se pudo iniciar el conversor. Vuelve a cargar la página.",
+    "javascript": "Activa JavaScript para convertir los archivos en tu dispositivo.",
+    "popular": "Conversiones populares",
+    "input": "Entrada",
+    "output": "Salida",
+    "details": "Límite de 24 megapíxeles. Las imágenes se convierten a 8 bits sin metadatos. GIF, APNG y WebP pueden conservar la animación. Solo se lee la primera página de los PDF y AI compatibles con PDF. Los documentos con capas y los proyectos de Focale son parcialmente compatibles. La conversión entre SVG y SVGZ conserva el contenido original.",
+    "back": "Volver al conversor"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Abre las fotos del móvil en más dispositivos.",
+    "png-to-webp": "Ajusta la compresión para la web y conserva las zonas transparentes.",
+    "psd-to-png": "Convierte un archivo de Photoshop a PNG y conserva las capas en el original.",
+    "svg-to-png": "Exporta la ilustración a su tamaño original con las fuentes disponibles en el navegador.",
+    "png-to-svg": "Convierte un logotipo o un dibujo de líneas en trazados negros editables. Ajusta el umbral antes de exportar.",
+    "jxl-to-png": "Abre archivos JPEG XL en más aplicaciones.",
+    "png-to-ico": "Crea un icono de Windows en varios tamaños de hasta 256 px y conserva la transparencia.",
+    "ico-to-png": "Extrae como PNG la imagen legible de mayor tamaño del icono de Windows.",
+    "png-to-icns": "Crea un icono de macOS en tamaños estándar y Retina de hasta 1024 px.",
+    "icns-to-png": "Extrae como PNG la imagen legible de mayor tamaño del icono de macOS."
+  },
+  "summary": "El código fuente de Focale Convert está disponible en GitHub."
+}

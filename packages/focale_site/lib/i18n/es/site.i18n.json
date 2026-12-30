@@ -1,0 +1,28 @@
+{
+  "name": "Español",
+  "common(map)": {
+    "editor": "Abrir Focale",
+    "privacy": "Los archivos se quedan en tu dispositivo",
+    "discover": "Descubrir Focale",
+    "licenses": "Licencias y código fuente",
+    "language": "Idioma",
+    "license": "Leer la licencia",
+    "components": "Componentes compartidos",
+    "shared": "Código Dart compartido con Focale",
+    "theme": "Tema del sitio web",
+    "dependencies": "Paquetes de Flutter y Dart",
+    "fonts": "Fuentes"
+  },
+  "images(map)": {
+    "formats": "Formatos compatibles",
+    "drop": "Suelta los archivos aquí",
+    "paste": "o pega una imagen del portapapeles",
+    "select": "Seleccionar archivos",
+    "limit": "20 archivos · 64 MiB por archivo",
+    "codecs": "Códecs de imagen",
+    "codecLegal": "El módulo WebAssembly incluye libheif y libde265 bajo la licencia LGPL-3.0 o posterior.",
+    "codecNotices": "Licencias de los códecs",
+    "rebuild": "Compilación y sustitución",
+    "module": "Ubicación del módulo"
+  }
+}

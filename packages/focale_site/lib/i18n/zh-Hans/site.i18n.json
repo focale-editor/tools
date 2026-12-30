@@ -1,0 +1,28 @@
+{
+  "name": "简体中文",
+  "common(map)": {
+    "editor": "打开 Focale",
+    "privacy": "文件始终保留在你的设备上",
+    "discover": "了解 Focale",
+    "licenses": "许可证与源代码",
+    "language": "语言",
+    "license": "阅读许可证",
+    "components": "共享组件",
+    "shared": "与 Focale 共享的 Dart 代码",
+    "theme": "网站主题",
+    "dependencies": "Flutter 和 Dart 软件包",
+    "fonts": "字体"
+  },
+  "images(map)": {
+    "formats": "支持的格式",
+    "drop": "将文件拖放到此处",
+    "paste": "或从剪贴板粘贴图片",
+    "select": "选择文件",
+    "limit": "最多 20 个文件，每个不超过 64 MiB",
+    "codecs": "图像编解码器",
+    "codecLegal": "WebAssembly 模块包含采用 LGPL-3.0 或更高版本许可的 libheif 和 libde265。",
+    "codecNotices": "编解码器许可证",
+    "rebuild": "构建与替换说明",
+    "module": "模块位置"
+  }
+}

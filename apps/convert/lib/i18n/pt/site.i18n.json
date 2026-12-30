@@ -1,0 +1,29 @@
+{
+  "heading": "Conversor de imagens",
+  "description": "Converta fotos e ilustrações diretamente no navegador sem enviar arquivos para um servidor.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG e mais",
+  "title": "Converter {source} em {target}",
+  "labels(map)": {
+    "loading": "Abrindo o conversor…",
+    "error": "Não foi possível iniciar o conversor. Recarregue a página para tentar novamente.",
+    "javascript": "Ative o JavaScript para converter arquivos localmente.",
+    "popular": "Conversões populares",
+    "input": "Entrada",
+    "output": "Saída",
+    "details": "Limite de 24 megapixels. As imagens são convertidas em 8 bits sem metadados. GIF, APNG e WebP podem manter a animação. Apenas a primeira página dos arquivos PDF e AI compatíveis com PDF é lida. Documentos com camadas e projetos Focale têm suporte parcial. A conversão entre SVG e SVGZ mantém o conteúdo original.",
+    "back": "Voltar ao conversor"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Abra as fotos do celular em mais dispositivos.",
+    "png-to-webp": "Ajuste a compactação para a web preservando as áreas transparentes.",
+    "psd-to-png": "Converta um arquivo do Photoshop em PNG mantendo as camadas no original.",
+    "svg-to-png": "Exporte a ilustração no tamanho original com as fontes disponíveis no navegador.",
+    "png-to-svg": "Transforme um logotipo ou desenho em contornos pretos editáveis. Ajuste o limiar antes de exportar.",
+    "jxl-to-png": "Abra arquivos JPEG XL em mais aplicativos.",
+    "png-to-ico": "Crie um ícone do Windows em vários tamanhos de até 256 px, mantendo a transparência.",
+    "ico-to-png": "Extraia a maior imagem compatível do ícone do Windows como PNG.",
+    "png-to-icns": "Crie um ícone do macOS nos tamanhos padrão e Retina de até 1024 px.",
+    "icns-to-png": "Extraia a maior imagem compatível do ícone do macOS como PNG."
+  },
+  "summary": "O código-fonte do Focale Convert está disponível no GitHub."
+}

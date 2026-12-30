@@ -1,4 +1,4 @@
-name: Build and publish Focale Convert
+name: Test and publish Focale Tools
 
 on:
   pull_request:
@@ -6,17 +6,28 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tool:
+        description: Site to build
+        type: choice
+        options: [all, booklet, compress, convert]
+        default: all
 
 permissions:
   contents: read
 
+concurrency:
+  group: tools-${{ github.ref }}-${{ inputs.tool || 'all' }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    name: Test and build
+  site:
+    name: Test and publish ${{ matrix.tool }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: ${{ fromJSON(inputs.tool && inputs.tool != 'all' && format('["{0}"]', inputs.tool) || '["booklet","compress","convert"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,71 +35,41 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
       - uses: subosito/flutter-action@v2
         id: flutter
         with:
           channel: stable
           cache: true
-      - name: Cache the native codecs compiled for the tests
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
-          path: .dart_tool/hooks_runner
-          key: native-codecs-${{ runner.os }}-${{ runner.arch }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('pubspec.lock') }}
-      - name: Determine the published base path
-        id: pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/configure-pages@v6
-      - name: Build Flutter, localized pages and licenses
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
-        run: python3 tool/build.py --base-path "$BASE_PATH" ${SITE_ORIGIN:+--site-origin "$SITE_ORIGIN"}
-      - name: Check formatting and analysis
+          path: |
+            .dart_tool/hooks_runner
+            build/fallback_fonts
+          key: tools-${{ matrix.tool }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - name: Build the localized site and its worker
+        run: python3 tool/build.py ${{ matrix.tool }}
+      - name: Check the workspace
         run: |
-          dart format --output=none --set-exit-if-changed lib test tool
+          dart format --output=none --set-exit-if-changed apps packages tool
           dart analyze
-      - name: Test conversions and localized navigation
+          (cd packages/focale_tools && flutter test --no-pub)
+      - name: Run application tests
+        working-directory: apps/${{ matrix.tool }}
         run: flutter test --no-pub
-      - name: Verify the distribution
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: python3 tool/check_site.py --base-path "$BASE_PATH"
-      - name: Test conversions in a browser
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Check the distribution and run Chromium
         run: |
-          npm install --no-save --package-lock=false playwright@1.66.1
+          python3 tool/check_site.py ${{ matrix.tool }}
           npx playwright install --with-deps --only-shell chromium
-          site=$(mktemp -d)
-          if [[ -n "$BASE_PATH" ]]; then
-            ln -s "$PWD/build/web" "$site$BASE_PATH"
-          else
-            site=build/web
-          fi
-          python3 -m http.server 8768 --bind 127.0.0.1 --directory "$site" 2> /dev/null &
-          curl --silent --fail --output /dev/null --retry 10 --retry-connrefused "http://127.0.0.1:8768$BASE_PATH/"
-          CONVERT_ORIGIN="http://127.0.0.1:8768$BASE_PATH" node tool/browser_test.cjs
-      - name: Upload the Pages artifact
+          python3 tool/browser_test.py ${{ matrix.tool }}
+      - name: Deploy the tested files to Cloudflare Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: build/web
-
-  deploy:
-    name: Publish to GitHub Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - name: Deploy the tested build
-        id: deployment
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.164.0'
+          command: pages deploy apps/${{ matrix.tool }}/build/web --project-name=focale-${{ matrix.tool }} --branch=main --commit-hash=${{ github.sha }}

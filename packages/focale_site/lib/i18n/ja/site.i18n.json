@@ -1,0 +1,28 @@
+{
+  "name": "日本語",
+  "common(map)": {
+    "editor": "Focale を開く",
+    "privacy": "ファイルはお使いの端末内で処理されます",
+    "discover": "Focale について",
+    "licenses": "ライセンスとソースコード",
+    "language": "言語",
+    "license": "ライセンスを読む",
+    "components": "共有コンポーネント",
+    "shared": "Focale と共有する Dart コード",
+    "theme": "サイトのテーマ",
+    "dependencies": "Flutter と Dart のパッケージ",
+    "fonts": "フォント"
+  },
+  "images(map)": {
+    "formats": "対応形式",
+    "drop": "ここにファイルをドロップ",
+    "paste": "またはクリップボードから画像を貼り付けてください",
+    "select": "ファイルを選択",
+    "limit": "最大 20 ファイル・各 64 MiB まで",
+    "codecs": "画像コーデック",
+    "codecLegal": "WebAssembly モジュールには LGPL-3.0 以降の libheif と libde265 が含まれます。",
+    "codecNotices": "コーデックのライセンス",
+    "rebuild": "ビルドと差し替えの手順",
+    "module": "モジュールの場所"
+  }
+}

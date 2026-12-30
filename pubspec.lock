@@ -18,7 +18,7 @@ packages:
     source: hosted
     version: "14.8.0"
   animcodec:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: animcodec
       sha256: "109dfdda8386e4efed2fa496b0b688a590688ed9f5353b43957b4c991178f7ab"
@@ -26,7 +26,7 @@ packages:
     source: hosted
     version: "0.2.2"
   archive:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: archive
       sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
@@ -89,6 +89,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  cipherlib:
+    dependency: transitive
+    description:
+      name: cipherlib
+      sha256: "667e16a94f26edccdd1c1f2cc75e370c89c1518639015c216a7deaa6f8b7989f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.0"
   cli_config:
     dependency: transitive
     description:
@@ -130,7 +138,7 @@ packages:
     source: hosted
     version: "1.19.1"
   compose:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "."
       ref: "0.1.0"
@@ -227,7 +235,7 @@ packages:
     source: hosted
     version: "1.1.1"
   flutter:
-    dependency: "direct main"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -240,12 +248,12 @@ packages:
     source: hosted
     version: "6.0.0"
   flutter_localizations:
-    dependency: "direct main"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
   flutter_riverpod:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_riverpod
       sha256: "2ae1a93a868ae5f2d5358f521a4bfae0da7a3bfe77a60515ab5c28953b50557f"
@@ -253,12 +261,12 @@ packages:
     source: hosted
     version: "3.5.0"
   flutter_test:
-    dependency: "direct dev"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
   forui:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: forui
       sha256: b9652d6bc56109bc3210dc94606b8ec7e3a8513bf583d23a452c02eb17fa8bb5
@@ -338,7 +346,7 @@ packages:
     source: hosted
     version: "4.14.0"
   imcodec:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: imcodec
       sha256: "5fa53227b967cd268c58f075283427969dc04681aa9f34bb9eb585e1525c4f06"
@@ -346,7 +354,7 @@ packages:
     source: hosted
     version: "0.5.11"
   imcodec_native:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: imcodec_native
       sha256: "3f5f469698979c6c092c6230d1540063e102ec922714d5f3c6b9110e92c801e9"
@@ -354,7 +362,7 @@ packages:
     source: hosted
     version: "0.2.12"
   intl:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -434,7 +442,7 @@ packages:
     source: hosted
     version: "0.13.0"
   material_ui:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: material_ui
       sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
@@ -458,7 +466,7 @@ packages:
     source: hosted
     version: "2.1.0"
   mustache_template:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: mustache_template
       sha256: "17a8de9072575bb1a3237b90ed1f756b2189995b334df2ad12b7cdd76b13f3ce"
@@ -506,13 +514,21 @@ packages:
     source: hosted
     version: "1.1.0"
   pdf:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: pdf
       sha256: "6e40827f370d196e97c6611724d923a3d86c431ce8e2ce1e59edd03a67a1a6e6"
       url: "https://pub.dev"
     source: hosted
     version: "3.13.1"
+  pdfcore:
+    dependency: transitive
+    description:
+      name: pdfcore
+      sha256: dc3d114cd821a556b46026332e66402a62370f9a19482586ca71f6911a937e8e
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.3"
   petitparser:
     dependency: transitive
     description:
@@ -570,7 +586,7 @@ packages:
     source: hosted
     version: "0.2.2"
   psdkit:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: psdkit
       sha256: c49e4c955825850283c4d6e9989f9a1a22d8643625ef3f44dddb242b806e5e3f
@@ -594,7 +610,7 @@ packages:
     source: hosted
     version: "3.0.3"
   rawkit:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: rawkit
       sha256: "91a74cc6426087537e4f6f3c4839701295025f5ac590e34d2906486f5a2c22ae"
@@ -663,7 +679,7 @@ packages:
     source: sdk
     version: "0.0.0"
   slang:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: slang
       sha256: b61123cf906837a2b99d0ad330ec7f4da1b64affb729ca5d3752d05cdd24ffc4
@@ -671,7 +687,7 @@ packages:
     source: hosted
     version: "4.19.4"
   slang_flutter:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: slang_flutter
       sha256: "2348a39432c48d7c890a2a1e3409b9faae3e49f117fe56d390d4236de8d064f4"
@@ -743,7 +759,7 @@ packages:
     source: hosted
     version: "4.0.0"
   svgkit:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: svgkit
       sha256: "980e39d75e9fd0a71436e1acb34131f5df259d23eebd348062dd27b0024d0ec9"
@@ -823,7 +839,7 @@ packages:
     source: hosted
     version: "1.2.1"
   web:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: web
       sha256: e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b
@@ -855,7 +871,7 @@ packages:
     source: hosted
     version: "1.2.1"
   xcfkit:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: xcfkit
       sha256: "34eb29bbe6d77fc2df98598ddf807dbbc4c4d928a8f6a6d9cfe0d9cbab83f03a"

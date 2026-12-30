@@ -1,0 +1,21 @@
+{
+  "add": "添加",
+  "archive": "下载 ZIP",
+  "archiveError": "无法创建 ZIP，请分别下载文件。",
+  "cancel": "取消",
+  "clear": "全部清除",
+  "depth": "色深将降至每通道 8 位。",
+  "files": "文件",
+  "format": "输出格式",
+  "limit": "最多选择 20 个文件，每个不超过 64 MiB。",
+  "metadata": "元数据将被移除。",
+  "noPreview": "无法预览",
+  "outputLimit": "结果总大小超过 96 MiB。请减少文件数量或降低质量。",
+  "quality": "质量",
+  "remove": "移除 {file}",
+  "save": "下载",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "透明区域会变为白色。",
+  "unsupported": "格式未知、文件损坏或图片过大。"
+}

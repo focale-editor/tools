@@ -1,0 +1,18 @@
+{
+  "threshold": "Black threshold",
+  "preserve": "SVG paths and text are preserved.",
+  "trace": "Images are traced in black on a transparent background. Try a logo or line drawing.",
+  "firstPage": "Only the first page is converted.",
+  "flatten": "The output document contains one flattened image.",
+  "animation": "Only the first frame of an animation is converted.",
+  "previewLimit": "Previews are limited to {size}.",
+  "missingComposite": "This Photoshop file has no merged image and its layers cannot be rendered here.",
+  "photoshopLayers": "The image will be rendered from the saved layer pixels. Some effects may look different.",
+  "photoshop": "Conversion uses the merged preview saved in the Photoshop file.",
+  "convert": "Convert",
+  "converting": "Converting…",
+  "emptyTrace": "Empty or overly complex trace. Adjust the threshold or try a simpler drawing.",
+  "edit": "Edit original in Focale",
+  "editError": "Transfer unavailable. Allow pop-ups and open the file from Focale.",
+  "icon": "Sizes up to {limit} px in one file. Artwork is centred on a transparent background."
+}

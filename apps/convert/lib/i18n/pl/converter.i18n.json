@@ -1,0 +1,18 @@
+{
+  "threshold": "Próg czerni",
+  "preserve": "Ścieżki i tekst SVG zostaną zachowane.",
+  "trace": "Wektoryzacja tworzy czarne ścieżki na przezroczystym tle. Najlepiej sprawdza się w przypadku logo i rysunków kreskowych.",
+  "firstPage": "Konwertowana jest tylko pierwsza strona.",
+  "flatten": "Wyeksportowany dokument zawiera jeden spłaszczony obraz.",
+  "animation": "Konwertowana jest tylko pierwsza klatka animacji.",
+  "previewLimit": "Limit rozmiaru dla podglądu to {size}.",
+  "missingComposite": "Ten plik programu Photoshop nie ma scalonego obrazu i zawiera nieobsługiwane warstwy.",
+  "photoshopLayers": "Obraz zostanie złożony z pikseli zapisanych warstw. Niektóre efekty mogą wyglądać inaczej.",
+  "photoshop": "Zostanie użyty scalony obraz zapisany w pliku programu Photoshop.",
+  "convert": "Konwertuj",
+  "converting": "Konwertowanie…",
+  "emptyTrace": "Ścieżka jest pusta lub zbyt złożona. Dostosuj próg lub użyj prostszego rysunku.",
+  "edit": "Edytuj oryginał w Focale",
+  "editError": "Przesyłanie niedostępne. Zezwól na wyskakujące okna i otwórz plik w Focale.",
+  "icon": "Rozmiary do {limit} px w jednym pliku. Obraz zostanie wyśrodkowany na przezroczystym tle."
+}

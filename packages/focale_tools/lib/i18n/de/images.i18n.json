@@ -1,0 +1,21 @@
+{
+  "add": "Hinzufügen",
+  "archive": "ZIP herunterladen",
+  "archiveError": "ZIP konnte nicht erstellt werden. Laden Sie die Dateien einzeln herunter.",
+  "cancel": "Abbrechen",
+  "clear": "Alle entfernen",
+  "depth": "Die Farbtiefe wird auf 8 Bit pro Kanal reduziert.",
+  "files": "Dateien",
+  "format": "Ausgabeformat",
+  "limit": "Wählen Sie bis zu 20 Dateien mit je maximal 64 MiB aus.",
+  "metadata": "Metadaten werden entfernt.",
+  "noPreview": "Vorschau nicht verfügbar",
+  "outputLimit": "Die Ergebnisse überschreiten 96 MiB. Wählen Sie weniger Dateien oder eine niedrigere Qualität.",
+  "quality": "Qualität",
+  "remove": "{file} entfernen",
+  "save": "Herunterladen",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "Transparente Bereiche werden weiß.",
+  "unsupported": "Unbekanntes Format, beschädigte Datei oder zu großes Bild."
+}

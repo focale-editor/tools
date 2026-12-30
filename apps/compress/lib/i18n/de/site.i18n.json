@@ -1,0 +1,22 @@
+{
+  "heading": "Bilder komprimieren",
+  "description": "Verkleinern Sie Ihre Bilddateien und vergleichen Sie das Ergebnis direkt im Browser. Ihre Bilder bleiben auf Ihrem Gerät.",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "Komprimierung…",
+    "error": "Start fehlgeschlagen. Laden Sie die Seite neu.",
+    "javascript": "Aktivieren Sie JavaScript, um Bilder lokal zu komprimieren.",
+    "popular": "Nach Format komprimieren",
+    "details": "Standbilder bis 24 Megapixel. Neu kodierte Dateien verwenden 8 Bit pro Kanal und enthalten keine Metadaten oder Farbprofile.",
+    "back": "Zurück zu Compress",
+    "png": "Verlustfreie Pixelkompression bei gleicher Auflösung. Bereits optimierte Dateien können kleiner sein.",
+    "lossy": "Passen Sie die Qualität an oder legen Sie eine maximale Dateigröße fest. Die Auflösung ändert sich nur mit Ihrer Zustimmung."
+  },
+  "guides(map)": {
+    "compress-jpeg": "JPEG komprimieren",
+    "compress-png": "PNG komprimieren",
+    "compress-webp": "WebP komprimieren",
+    "compress-avif": "AVIF komprimieren"
+  },
+  "summary": "Den Quellcode von Focale Compress finden Sie auf GitHub."
+}

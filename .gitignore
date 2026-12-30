@@ -8,4 +8,10 @@ coverage/
 node_modules/
 __pycache__/
 
-lib/i18n/*.g.dart
+**/lib/i18n/*.g.dart
+apps/*/web/index.html
+apps/*/web/flutter_bootstrap.js
+.ruff_cache/
+apps/*/slang.yaml
+packages/*/slang.yaml
+.wrangler/

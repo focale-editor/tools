@@ -9,20 +9,22 @@ import subprocess
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "build/web"
+SITE = ROOT / "packages/focale_site"
+TOOLS = ("booklet", "compress", "convert")
+CONFIG = ROOT / ".dart_tool/package_config.json"
 
 
-def run(*args):
+def run(*args, cwd=ROOT):
     """Stop at the first failed tool, including dependency resolution."""
-    subprocess.run(args, cwd=ROOT, check=True)
+    subprocess.run(args, cwd=cwd, check=True)
 
 
 def package_config():
     """Locate the SDK and packages resolved for this build."""
-    return json.loads(Path(".dart_tool/package_config.json").read_text())
+    return json.loads(CONFIG.read_text())
 
 
 def local_path(uri):
@@ -31,7 +33,7 @@ def local_path(uri):
     return Path(path.lstrip("\\/") if os.name == "nt" else path)
 
 
-def fallback_fonts(offline):
+def fallback_fonts(out, offline):
     """Host the engine's fallback fonts so file names never need a remote request.
 
     Browsers only fetch the few files that cover the characters on screen.
@@ -72,46 +74,21 @@ def fallback_fonts(offline):
         list(pool.map(download, missing))
     for name in names:
         if (cache / name).exists():
-            target = OUT / "assets/fonts/fallback" / name
+            target = out / "assets/fonts/fallback" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(cache / name, target)
 
 
-def document_assets(offline):
-    """Ship PDF.js and its fonts, tables and decoders on the same origin."""
-    # Install from the lockfile without replacing local test tools.
-    stage = ROOT / "build/pdfjs"
-    stage.mkdir(exist_ok=True)
-    for name in ("package.json", "package-lock.json"):
-        shutil.copyfile(ROOT / name, stage / name)
-    subprocess.run(
-        ["npm", "ci", "--no-audit", "--no-fund", "--ignore-scripts",
-         "--omit=optional", *(["--offline"] if offline else [])],
-        cwd=stage, check=True,
-    )
-    source = stage / "node_modules/pdfjs-dist"
-    target = OUT / "pdfjs"
-    target.mkdir(exist_ok=True)
-    for name in ("pdf", "pdf.worker"):
-        shutil.copyfile(source / "build" / f"{name}.min.mjs", target / f"{name}.mjs")
-    for folder in ("cmaps", "standard_fonts", "iccs", "wasm"):
-        shutil.copytree(source / folder, target / folder, dirs_exist_ok=True)
-    shutil.copyfile(source / "LICENSE", OUT / "notices/pdfjs.txt")
-    uri = next(p["rootUri"] for p in package_config()["packages"] if p["name"] == "rawkit")
-    with (OUT / "notices/libraw.txt").open("w") as stream:
-        for path in sorted((local_path(uri) / "third_party/libraw").glob("*")):
-            if path.is_file():
-                stream.write(path.read_text(encoding="utf-8") + "\n")
+def installed_package(name):
+    """Resolve both hosted packages and paths relative to the workspace config."""
+    uri = next(p["rootUri"] for p in package_config()["packages"] if p["name"] == name)
+    return local_path(urljoin(CONFIG.as_uri(), uri))
 
 
-def notices():
+def codec_notices(out):
     """Bundle notices from the exact installed codec package."""
-    packages = package_config()["packages"]
-    uri = next(p["rootUri"] for p in packages if p["name"] == "imcodec_native")
-    codec = local_path(uri)
-    target = OUT / "notices"
-    shutil.copyfile("LICENSE", target / "gpl-3.txt")
-    shutil.copyfile(OUT / "assets/NOTICES", target / "flutter.txt")
+    codec = installed_package("imcodec_native")
+    target = out / "notices"
     licenses = codec / "third_party/licenses"
     if not (licenses / "libheif/COPYING").exists():
         raise ValueError(f"Missing native codec licenses in {licenses}")
@@ -120,71 +97,96 @@ def notices():
             if path.is_file():
                 stream.write(f"\n=== {path.relative_to(licenses)} ===\n\n")
                 stream.write(path.read_text(encoding="utf-8"))
-    shutil.copyfile("lib/shared/LICENSE", target / "shared.txt")
+
+
+def pdf_assets(out):
+    """Serve the same PDF.js distribution, fonts, decoders and licenses in both tools."""
+    source = ROOT / "node_modules/pdfjs-dist"
+    viewer = out / "pdfjs"
+    viewer.mkdir()
+    for module in ("pdf.min.mjs", "pdf.worker.min.mjs"):
+        shutil.copyfile(source / "build" / module, viewer / module)
+    with (out / "notices/pdfjs.txt").open("w", encoding="utf-8") as stream:
+        stream.write((source / "LICENSE").read_text())
+        for folder in ("cmaps", "iccs", "standard_fonts", "wasm"):
+            shutil.copytree(source / folder, viewer / folder)
+            for path in sorted((source / folder).glob("LICENSE*")):
+                stream.write(f"\n=== {folder}/{path.name} ===\n\n")
+                stream.write(path.read_text())
+
+
+def build(tool, args):
+    """Build one self-contained website with its own public origin."""
+    app = ROOT / "apps" / tool
+    out = app / "build/web"
+    if out.exists():
+        shutil.rmtree(out)
+    # Flutter reads these two inputs from web/ before it runs its compiler.
+    for name in ("index.html", "flutter_bootstrap.js"):
+        shutil.copyfile(SITE / "templates" / name, app / "web" / name)
+    run(
+        "flutter", "build", "web", "--release", "--no-pub",
+        "--no-web-resources-cdn", "--no-wasm-dry-run",
+        f"--dart-define=FOCALE_EDITOR_ORIGIN={args.editor_origin}",
+        cwd=app,
+    )
+    for asset in (SITE / "web").iterdir():
+        if asset.is_dir():
+            shutil.copytree(asset, out / asset.name)
+        elif not (app / "web" / asset.name).exists():
+            shutil.copyfile(asset, out / asset.name)
+    worker = out / f"{tool}_worker.js"
+    run(
+        "dart", "compile", "js", "-O2", "--no-source-maps", "tool/worker.dart",
+        "-o", worker, cwd=app,
+    )
+    for path in out.glob(worker.name + ".*"):
+        path.unlink()
+    run(
+        "dart", "--disable-dart-dev", "tool/pages.dart",
+        args.editor_origin, args.site_origin or f"https://{tool}.focale-editor.app",
+        args.base_path, cwd=app,
+    )
+    fallback_fonts(out, args.offline)
+    target = out / "notices"
+    shutil.copyfile(ROOT / "LICENSE", target / "gpl-3.txt")
+    shutil.copyfile(ROOT / "packages/focale_tools/LICENSE", target / "shared.txt")
+    shutil.copyfile(out / "assets/NOTICES", target / "flutter.txt")
+    if tool in ("convert", "compress"):
+        codec_notices(out)
+    if tool in ("booklet", "convert"):
+        pdf_assets(out)
+    if tool == "booklet":
+        run("dart", "--disable-dart-dev", "tool/example.dart", cwd=app)
+    if tool == "convert":
+        licenses = installed_package("rawkit") / "third_party/libraw"
+        with (target / "libraw.txt").open("w", encoding="utf-8") as stream:
+            for path in sorted(licenses.iterdir()):
+                if path.is_file():
+                    stream.write(path.read_text(encoding="utf-8") + "\n")
 
 
 def main():
-    """Use one release recipe for local previews and static hosting."""
+    """Resolve dependencies once and generate translations for the entire workspace."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--offline", action="store_true", help="Use cached packages and fonts"
-    )
+    parser.add_argument("tool", nargs="?", choices=TOOLS)
+    parser.add_argument("--offline", action="store_true", help="Use cached packages and fonts")
     parser.add_argument("--editor-origin", default="https://web.focale-editor.app")
-    parser.add_argument(
-        "--site-origin",
-        default="https://convert.focale-editor.app",
-        help="Public origin used in alternate language links",
-    )
-    parser.add_argument(
-        "--base-path", default="", help="Repository path from GitHub Pages"
-    )
+    parser.add_argument("--site-origin", help="Public origin for alternate language links")
+    parser.add_argument("--base-path", default="", help="Optional hosting prefix")
+    parser.add_argument("--prepare-only", action="store_true", help="Stop after code generation")
     args = parser.parse_args()
-    os.chdir(ROOT)
-    run(
-        "flutter",
-        "pub",
-        "get",
-        "--enforce-lockfile",
-        *(["--offline"] if args.offline else []),
-    )
-    run("dart", "run", "slang")
-    # Drop obsolete language and guide paths before rebuilding.
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    run(
-        "flutter",
-        "build",
-        "web",
-        "--release",
-        "--no-pub",
-        "--no-web-resources-cdn",
-        "--no-wasm-dry-run",
-        f"--dart-define=FOCALE_EDITOR_ORIGIN={args.editor_origin}",
-    )
-    run(
-        "dart",
-        "compile",
-        "js",
-        "-O2",
-        "--no-source-maps",
-        "tool/worker.dart",
-        "-o",
-        str(OUT / "convert_worker.js"),
-    )
-    # This pure Dart renderer needs no host-native codec build hooks.
-    run(
-        "dart",
-        "--disable-dart-dev",
-        "tool/pages.dart",
-        args.editor_origin,
-        args.site_origin,
-        args.base_path,
-    )
-    for path in OUT.glob("convert_worker.js.*"):
-        path.unlink()
-    document_assets(args.offline)
-    fallback_fonts(args.offline)
-    notices()
+    offline = ["--offline"] if args.offline else []
+    run("flutter", "pub", "get", "--enforce-lockfile", *offline)
+    run("npm", "ci", "--omit=optional", "--ignore-scripts", "--no-audit", "--no-fund", *offline)
+    for folder in ("packages", "apps"):
+        for catalog in sorted((ROOT / folder).glob("*/lib/i18n")):
+            project = catalog.parents[1]
+            shutil.copyfile(ROOT / "tool/slang.yaml", project / "slang.yaml")
+            run("dart", "run", "slang", cwd=project)
+    if not args.prepare_only:
+        for tool in (args.tool,) if args.tool else TOOLS:
+            build(tool, args)
 
 
 if __name__ == "__main__":

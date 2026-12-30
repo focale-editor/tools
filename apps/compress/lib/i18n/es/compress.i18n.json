@@ -1,0 +1,19 @@
+{
+  "same": "Formato original",
+  "original": "Original",
+  "result": "Resultado",
+  "target": "Tamaño deseado",
+  "resize": "Permitir reducir las dimensiones",
+  "missed": "Se supera el tamaño deseado",
+  "kept": "El original ocupa lo mismo o menos.",
+  "animated": "No se admiten imágenes animadas.",
+  "previous": "Imagen anterior",
+  "next": "Imagen siguiente",
+  "fit": "Ajustar",
+  "resume": "Reanudar",
+  "compare": "Comparar original y resultado",
+  "invalid": "Indique un tamaño positivo.",
+  "lossless": "Compresión sin pérdida",
+  "total": "Total",
+  "busy": "Comprimiendo…"
+}

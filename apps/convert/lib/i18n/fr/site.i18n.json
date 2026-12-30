@@ -1,0 +1,29 @@
+{
+  "heading": "Convertisseur d’images",
+  "description": "Convertissez vos photos et vos illustrations directement dans votre navigateur, sans envoyer vos fichiers à un serveur.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG et plus",
+  "title": "Convertir {source} en {target}",
+  "labels(map)": {
+    "loading": "Ouverture du convertisseur…",
+    "error": "Le convertisseur n’a pas pu démarrer. Rechargez la page pour réessayer.",
+    "javascript": "Activez JavaScript pour convertir des fichiers localement.",
+    "popular": "Conversions populaires",
+    "input": "Entrée",
+    "output": "Sortie",
+    "details": "Limite de 24 mégapixels. Les images sont converties en 8 bits, sans métadonnées. GIF, APNG et WebP peuvent conserver l’animation. Seule la première page des PDF et des AI compatibles PDF est lue. La prise en charge des documents à calques et des projets Focale est partielle. Le passage entre SVG et SVGZ conserve le contenu du document.",
+    "back": "Retour au convertisseur"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Ouvrez vos photos de téléphone sur davantage d’appareils.",
+    "png-to-webp": "Ajustez la compression pour le Web tout en conservant les zones transparentes.",
+    "psd-to-png": "Convertissez un fichier Photoshop en PNG en conservant les calques dans l’original.",
+    "svg-to-png": "Exportez l’illustration à sa taille d’origine avec les polices disponibles dans votre navigateur.",
+    "png-to-svg": "Vectorisez un logo ou un dessin en tracés noirs modifiables. Réglez le seuil avant l’export.",
+    "jxl-to-png": "Ouvrez un JPEG XL dans davantage d’applications.",
+    "png-to-ico": "Créez une icône Windows avec plusieurs tailles jusqu’à 256 px, en conservant la transparence.",
+    "ico-to-png": "Extrayez la plus grande image lisible de votre icône Windows en PNG.",
+    "png-to-icns": "Créez une icône macOS aux tailles standard et Retina, jusqu’à 1 024 px.",
+    "icns-to-png": "Récupérez la plus grande image lisible de votre icône macOS en PNG."
+  },
+  "summary": "Le code source de Focale Convert est disponible sur GitHub."
+}

@@ -1,0 +1,20 @@
+{
+  "heading": "Criador de livretos em PDF",
+  "description": "Prepare o PDF para impressão frente e verso e confira cada folha antes de dobrar, diretamente no navegador.",
+  "title": "Imprimir um livreto {target} em papel {source}",
+  "labels(map)": {
+    "drop": "Solte seus PDFs aqui",
+    "paste": "ou cole um PDF da área de transferência",
+    "select": "Escolher PDFs",
+    "example": "Testar um exemplo",
+    "limit": "20 PDFs · 64 MiB · 1.000 páginas",
+    "loading": "Abrindo o PDF…",
+    "error": "Não foi possível iniciar. Recarregue a página.",
+    "javascript": "Ative o JavaScript para preparar o livreto.",
+    "popular": "Tamanhos de papel e livreto",
+    "formats": "Como imprimir seu livreto",
+    "details": "Imprima em tamanho real, uma página do PDF por lado. Desative o modo livreto da impressora.",
+    "back": "Voltar ao Booklet"
+  },
+  "summary": "O código-fonte do Focale Booklet está disponível no GitHub."
+}

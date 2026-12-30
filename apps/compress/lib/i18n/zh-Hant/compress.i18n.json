@@ -1,0 +1,19 @@
+{
+  "same": "原始格式",
+  "original": "原圖",
+  "result": "結果",
+  "target": "目標大小",
+  "resize": "允許縮小圖片尺寸",
+  "missed": "超過目標大小",
+  "kept": "原始檔案已較小或大小相同。",
+  "animated": "不支援動畫圖片。",
+  "previous": "上一張圖片",
+  "next": "下一張圖片",
+  "fit": "符合視窗",
+  "resume": "繼續",
+  "compare": "比較原圖和結果",
+  "invalid": "請輸入正數。",
+  "lossless": "無損壓縮",
+  "total": "合計",
+  "busy": "壓縮中…"
+}

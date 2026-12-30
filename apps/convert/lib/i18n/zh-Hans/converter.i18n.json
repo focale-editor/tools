@@ -1,0 +1,18 @@
+{
+  "threshold": "黑色阈值",
+  "preserve": "保留 SVG 中的路径和文本。",
+  "trace": "图片会转换为透明背景上的黑色路径，适合标志和线稿。",
+  "firstPage": "仅转换第一页。",
+  "flatten": "导出的文档仅包含一张合并图层后的图像。",
+  "animation": "动画仅转换第一帧。",
+  "previewLimit": "仅支持预览不超过 {size} 的文件。",
+  "missingComposite": "此 Photoshop 文件中没有合并图像，且其图层不受支持。",
+  "photoshopLayers": "将使用已保存的图层像素合成图像。部分效果可能有所不同。",
+  "photoshop": "将使用 Photoshop 文件中保存的合并图像。",
+  "convert": "转换",
+  "converting": "正在转换…",
+  "emptyTrace": "路径为空或过于复杂。请调整阈值或尝试更简单的图形。",
+  "edit": "在 Focale 中编辑原图",
+  "editError": "无法传递文件。请允许弹出窗口并从 Focale 打开文件。",
+  "icon": "将最大为 {limit} 像素的多种尺寸保存在一个文件中。图像在透明背景上居中显示。"
+}

@@ -1,0 +1,21 @@
+{
+  "add": "新增",
+  "archive": "下載 ZIP",
+  "archiveError": "無法建立 ZIP，請個別下載檔案。",
+  "cancel": "取消",
+  "clear": "全部清除",
+  "depth": "色彩深度將降至每個色版 8 位元。",
+  "files": "檔案",
+  "format": "輸出格式",
+  "limit": "最多選擇 20 個檔案，每個不超過 64 MiB。",
+  "metadata": "中繼資料將被移除。",
+  "noPreview": "無法預覽",
+  "outputLimit": "結果總計超過 96 MiB。請減少檔案數量或降低品質。",
+  "quality": "品質",
+  "remove": "移除 {file}",
+  "save": "下載",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "透明區域會變成白色。",
+  "unsupported": "未知的格式、檔案損毀或圖片過大。"
+}

@@ -1,98 +1,83 @@
-# Contributing to Focale Convert
+# Contributing to Focale Tools
 
-Thanks for helping improve Focale Convert. Report bugs and share ideas in
-[Focale Community](https://github.com/focale-editor/community/issues). Do not attach
-private pictures to a public report.
+Report bugs and share ideas in [Focale Community](https://github.com/focale-editor/community/issues).
+Use a synthetic or public example when reporting problems with a file.
+
+## Workspace
+
+Dart resolves all three apps and the shared packages from the root
+[Pub workspace](pubspec.yaml). Commit one `pubspec.lock` and one
+`package-lock.json`. Changes to a package apply immediately to every consumer.
+
+| Package | Responsibility |
+| --- | --- |
+| [focale_tools](packages/focale_tools) | ForUI theme, responsive workspace, controls, browser files, downloads, ZIPs, image labels and fonts |
+| [focale_site](packages/focale_site) | HTML templates, shared translations, picker, language switcher, notices, branding and Flutter bootstrap |
+| [focale_raster](packages/focale_raster) | Shared image limits, still image encoding and decoding, browser worker cancellation |
+
+Each app owns its workflow, help text, presets, tests and optional web scripts.
+The [build](tool/build.py) stages Flutter's two generated inputs in the app's
+`web/` directory and assembles the distribution in `apps/<tool>/build/web`.
+Edit [the templates](packages/focale_site/templates) directly. Each distribution
+contains everything it needs to run on its own domain.
 
 ## Checks
 
-Build the site first, as described in the [README](README.md#run-locally), then run:
+From the repository root, use `python3 tool/build.py --prepare-only` for
+dependencies and Slang generation, or build the sites for the full check.
 
 ```sh
-dart format lib test tool
+python3 tool/build.py
+dart format --output=none --set-exit-if-changed apps packages tool
 dart analyze
-flutter test --no-pub
+for project in packages/focale_tools apps/*; do (cd "$project" && flutter test --no-pub) || exit 1; done
 python3 tool/check_site.py
+npx playwright install --only-shell chromium
+python3 tool/browser_test.py
 ```
 
-The browser test needs Node.js and the local server from the README:
+Pass a tool name to any of the three Python commands to check just one site.
+The first build downloads Flutter fallback fonts into `build/fallback_fonts`.
+Use `--offline` with populated caches. Set `CHROME` to test an existing Chromium
+binary. The browser checks run against local HTTP servers and exercise actual
+previews and downloads. They flag unexpected remote requests.
 
-```sh
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-node tool/browser_test.cjs
-```
+## Translations and assets
 
-It converts real files and fails on any remote request. Set `CHROME` to use an
-existing Chromium, and `CONVERT_ORIGIN` to test another address.
-
-The first build downloads the fallback fonts into `build/fallback_fonts`. Later
-builds can use `--offline`. After a change limited to the pages, run:
-
-```sh
-dart run slang
-dart --disable-dart-dev tool/pages.dart https://web.focale-editor.app https://convert.focale-editor.app
-```
-
-## Pages and translations
-
-- `web/index.html` is the Mustache template of every page, and `tool/notices.html`
-  holds the content of the notices page. Never edit the generated `build/web`.
-- Each language has two files in `lib/i18n/<locale>`: `site.i18n.json` for the pages
-  and `converter.i18n.json` for the Flutter workspace. A new directory with both
-  files adds a language.
-- To feature a conversion, add a key such as `heic-to-jpg` to `guides(map)` in every
-  language. Extensions must exist in `lib/conversion/formats.dart`.
-- Japanese and Chinese texts use small font subsets. After changing them, install
-  fontTools 4.69.1 and refresh the subsets from Noto Sans CJK 2.004:
-
-  ```sh
-  python3 tool/subset_fonts.py /path/to/NotoSansCJK-VF.ttc
-  ```
-
-## Shared code and dependencies
-
-- The Focale editor uses copies of `lib/shared`. Its repository owns the
-  synchronization tool, so keep these files free of converter-specific code.
-- The theme comes from the
-  [website repository](https://github.com/focale-editor/website/tree/main/packages/focale-web-theme).
-  Refresh it with `tool/sync_theme.sh /path/to/website`, which needs Dart Sass.
-- ImcodecNative is pinned because the converter relies on two internals of 0.2.12:
-  its asynchronous encoder and its worker factory, used for cancellation. When
-  updating it, check `lib/conversion/raster.dart`, `lib/data/codec_worker.dart` and
-  the version in `tool/notices.html`, then run the browser test.
-- The build runs `npm ci` in `build/pdfjs` to bundle PDF.js, fonts and decoders
-  from the lockfile. Keep these assets on the same origin. Test PDF and RAW
-  files in the browser when upgrading the relevant dependencies.
-- For layered formats, decode the file with its codec package and translate the
-  document to a Focale Compose scene in `lib/conversion`: `photoshop.dart`,
-  `xcf.dart` or `projects.dart`. Reject unsupported appearances rather than
-  substituting a cached thumbnail.
-- Keep the notices in `web/notices` in sync with the bundled fonts.
+- Slang reads `lib/i18n/<locale>/*.i18n.json` in each app and package.
+  The build stages [one Slang configuration](tool/slang.yaml) for all catalogs.
+  Shared navigation and license strings live in `focale_site`. Shared image
+  controls live in `focale_tools`. Run `dart run slang` inside a changed
+  project or regenerate all catalogs with the preparation command above.
+- After changing Japanese or Chinese text, regenerate the regional subsets
+  with fontTools 4.69.1 and Noto Sans CJK 2.004. Run
+  `python3 tool/subset_fonts.py /path/to/NotoSansCJK-VF.ttc`.
+- Refresh the [Focale website theme](https://github.com/focale-editor/website/tree/main/packages/focale-web-theme)
+  with `tool/sync_theme.sh /path/to/website` and Dart Sass. Check the font
+  notices under `packages/focale_site/web/notices` when updating fonts.
+- The editor's existing import script accepts the path to `packages/focale_tools`.
+  Keep its MIT sources in `lib/shared` independent of app-specific code.
+- Convert and Booklet use the same PDF.js distribution. When changing it,
+  check the local modules, fonts, decoders, licenses and previews in both apps.
 
 ## Deployment
 
-The workflow uses the latest stable Flutter. If `pub get --enforce-lockfile` fails after
-a Flutter release, upgrade Flutter, run `flutter pub get` and commit `pubspec.lock`.
+The [GitHub Actions workflow](.github/workflows/deploy.yml) checks pull requests
+and deploys each passing site from `main` to its Cloudflare Pages project.
+A manual run can select one tool. Each project uses Direct Upload with `main`
+as the production branch.
 
-The [workflow](.github/workflows/deploy.yml) checks pull requests and publishes `main`
-to GitHub Pages. Select **Settings → Pages → Source → GitHub Actions** in the
-repository, and run the workflow again after a domain change.
+| App | Cloudflare project | Custom domain |
+| --- | --- | --- |
+| Convert | `focale-convert` | `convert.focale-editor.app` |
+| Compress | `focale-compress` | `compress.focale-editor.app` |
+| Booklet | `focale-booklet` | `booklet.focale-editor.app` |
 
-For another host, serve `build/web` over HTTPS with directory indexes and
-`application/wasm` for WebAssembly. These options of `tool/build.py` adapt the build:
+Configure the repository secrets `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN`. Scope the token to Pages editing for the hosting account.
+See [Cloudflare's CI guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/).
 
-| Option | Purpose |
-| --- | --- |
-| `--site-origin` | Public origin, used in links between languages |
-| `--base-path` | Path prefix, such as `/convert` |
-| `--editor-origin` | Focale Web address that receives originals |
-
-Focale Web only accepts files from the origin set in its own
-`FOCALE_CONVERT_ORIGIN` build variable. Prefer a dedicated domain: projects on the same
-GitHub Pages origin would share that trust.
-
-To test the handoff locally, build the editor with
-`--dart-define=FOCALE_CONVERT_ORIGIN=http://127.0.0.1:8768` and the converter with
-`--editor-origin http://127.0.0.1:8769`. Then set `EDITOR_ORIGIN` to that editor
-address for the browser test.
+For alternate hosting use `--site-origin` for language links, `--editor-origin`
+for the editor and `--base-path` for an optional directory prefix. Pass the
+same prefix to the site check. The editor accepts handoffs only from its
+configured `FOCALE_CONVERT_ORIGIN`. Keep Convert on a dedicated origin.

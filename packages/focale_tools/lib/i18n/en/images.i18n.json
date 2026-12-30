@@ -1,0 +1,21 @@
+{
+  "add": "Add files",
+  "archive": "Download ZIP",
+  "archiveError": "Could not create ZIP. Download the files separately.",
+  "cancel": "Cancel",
+  "clear": "Clear all",
+  "depth": "Colour depth is reduced to 8 bits per channel.",
+  "files": "Files",
+  "format": "Output format",
+  "limit": "Select up to 20 files, each up to 64 MiB.",
+  "metadata": "Metadata is removed.",
+  "noPreview": "Preview unavailable",
+  "outputLimit": "Results exceed 96 MiB. Try fewer files or a lower quality.",
+  "quality": "Quality",
+  "remove": "Remove {file}",
+  "save": "Download",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "Transparent areas will appear white.",
+  "unsupported": "Unknown format, damaged file or image too large."
+}

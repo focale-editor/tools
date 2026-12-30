@@ -1,0 +1,20 @@
+{
+  "heading": "Creador de folletos PDF",
+  "description": "Prepare su PDF para imprimirlo a doble cara y revise cada hoja antes de plegarla, directamente en el navegador.",
+  "title": "Imprimir un folleto {target} en papel {source}",
+  "labels(map)": {
+    "drop": "Suelte aquí sus PDF",
+    "paste": "o pegue un PDF del portapapeles",
+    "select": "Elegir PDF",
+    "example": "Probar con un ejemplo",
+    "limit": "20 PDF · 64 MiB · 1000 páginas",
+    "loading": "Abriendo el PDF…",
+    "error": "No se pudo iniciar. Vuelva a cargar la página.",
+    "javascript": "Active JavaScript para preparar el folleto.",
+    "popular": "Tamaños de papel y de folleto",
+    "formats": "Cómo imprimir el folleto",
+    "details": "Imprima a tamaño real, una página PDF por cara. Desactive el modo folleto de la impresora.",
+    "back": "Volver a Booklet"
+  },
+  "summary": "El código fuente de Focale Booklet está disponible en GitHub."
+}

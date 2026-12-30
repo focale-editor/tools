@@ -1,0 +1,30 @@
+name: focale_tools
+description: Shared Flutter workspace, local files and browser integration for Focale browser tools.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  slang: ^4.19.3
+  intl: ^0.20.3
+  archive: ^4.8.3
+  flutter:
+    sdk: flutter
+  forui: ^0.28.1
+  material_ui: ^1.13.0
+  web: ^1.1.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  fonts:
+    - family: Tools JP
+      fonts:
+        - asset: assets/fonts/JP.ttf
+    - family: Tools SC
+      fonts:
+        - asset: assets/fonts/SC.ttf
+    - family: Tools TC
+      fonts:
+        - asset: assets/fonts/TC.ttf

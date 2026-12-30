@@ -1,0 +1,21 @@
+{
+  "add": "Ajouter",
+  "archive": "Télécharger le ZIP",
+  "archiveError": "Impossible de créer le ZIP. Téléchargez les fichiers séparément.",
+  "cancel": "Annuler",
+  "clear": "Tout effacer",
+  "depth": "La profondeur de couleur est réduite à 8 bits par canal.",
+  "files": "Fichiers",
+  "format": "Format de sortie",
+  "limit": "Sélectionnez jusqu’à 20 fichiers de 64 Mio chacun.",
+  "metadata": "Les métadonnées sont supprimées.",
+  "noPreview": "Aperçu indisponible",
+  "outputLimit": "Les résultats dépassent 96 Mio. Réduisez le lot ou la qualité.",
+  "quality": "Qualité",
+  "remove": "Retirer {file}",
+  "save": "Télécharger",
+  "size": "{value} Mio",
+  "small": "{value} Kio",
+  "transparent": "Les zones transparentes deviennent blanches.",
+  "unsupported": "Format inconnu, fichier endommagé ou image trop grande."
+}

@@ -1,0 +1,10 @@
+name: focale_raster
+description: Image limits, still image codecs and cancellable browser workers for Focale tools.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  imcodec_native: 0.2.12
+  web: ^1.1.2

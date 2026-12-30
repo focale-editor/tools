@@ -1,0 +1,26 @@
+#host {
+  height: 34rem;
+}
+#workspace:has(#empty[hidden]) + .shortcuts {
+  display: none;
+}
+#workspace:has(#empty[hidden]) ~ #formats {
+  margin-top: 2rem;
+}
+.routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+@media (max-width: 850px) {
+  #host {
+    height: clamp(51rem, 42rem + 45vw, 61rem);
+  }
+  .routes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 460px) {
+  .routes {
+    grid-template-columns: 1fr;
+  }
+}

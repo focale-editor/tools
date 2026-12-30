@@ -1,0 +1,20 @@
+{
+  "heading": "PDF-Broschüre erstellen",
+  "description": "Ordnen Sie Ihr PDF für den beidseitigen Druck an und prüfen Sie jeden Bogen vor dem Falten direkt im Browser.",
+  "title": "Broschüre in {target} auf {source} drucken",
+  "labels(map)": {
+    "drop": "PDFs hier ablegen",
+    "paste": "oder eine PDF-Datei aus der Zwischenablage einfügen",
+    "select": "PDFs auswählen",
+    "example": "Beispiel ausprobieren",
+    "limit": "20 PDFs · 64 MiB · 1.000 Seiten",
+    "loading": "PDF wird geöffnet…",
+    "error": "Start fehlgeschlagen. Laden Sie die Seite neu.",
+    "javascript": "Aktivieren Sie JavaScript, um Ihre Broschüre zu erstellen.",
+    "popular": "Papier- und Endformate",
+    "formats": "So drucken Sie Ihre Broschüre",
+    "details": "Drucken Sie in Originalgröße mit einer PDF-Seite pro Blattseite. Deaktivieren Sie den Broschürendruck.",
+    "back": "Zurück zu Booklet"
+  },
+  "summary": "Den Quellcode von Focale Booklet finden Sie auf GitHub."
+}

@@ -1,0 +1,22 @@
+{
+  "heading": "图片压缩",
+  "description": "在浏览器中减小图片文件大小并对比效果。文件始终保留在您的设备上。",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "正在压缩…",
+    "error": "无法启动，请重新加载页面。",
+    "javascript": "请启用 JavaScript 以在本地压缩图片。",
+    "popular": "按格式压缩",
+    "details": "支持最高 2400 万像素的静态图片。重新编码的文件使用每通道 8 位，不包含元数据和颜色配置文件。",
+    "back": "返回 Compress",
+    "png": "在原始尺寸下无损压缩像素。已优化的文件可能更小。",
+    "lossy": "调整质量或设置文件大小上限。仅在您允许时缩小图片尺寸。"
+  },
+  "guides(map)": {
+    "compress-jpeg": "压缩 JPEG",
+    "compress-png": "压缩 PNG",
+    "compress-webp": "压缩 WebP",
+    "compress-avif": "压缩 AVIF"
+  },
+  "summary": "可在 GitHub 上查看 Focale Compress 的源代码。"
+}

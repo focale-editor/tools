@@ -1,0 +1,19 @@
+{
+  "same": "Originalformat",
+  "original": "Original",
+  "result": "Ergebnis",
+  "target": "Zielgröße",
+  "resize": "Geringere Auflösung zulassen",
+  "missed": "Zielgröße überschritten",
+  "kept": "Das Original ist bereits gleich groß oder kleiner.",
+  "animated": "Animierte Bilder werden nicht unterstützt.",
+  "previous": "Vorheriges Bild",
+  "next": "Nächstes Bild",
+  "fit": "Einpassen",
+  "resume": "Fortsetzen",
+  "compare": "Original und Ergebnis vergleichen",
+  "invalid": "Geben Sie eine positive Größe ein.",
+  "lossless": "Verlustfreie Kompression",
+  "total": "Gesamt",
+  "busy": "Komprimierung…"
+}

@@ -1,0 +1,11 @@
+name: focale_site
+description: Static pages, localized navigation and browser assets for Focale tools.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  slang: ^4.19.3
+  intl: ^0.20.3
+  mustache_template: ^2.0.6

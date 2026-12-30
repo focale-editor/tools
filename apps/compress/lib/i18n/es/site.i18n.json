@@ -1,0 +1,22 @@
+{
+  "heading": "Compresor de imágenes",
+  "description": "Reduzca el tamaño de sus fotos y compare el resultado en el navegador. Los archivos se quedan en su dispositivo.",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "Comprimiendo…",
+    "error": "No se pudo iniciar. Vuelva a cargar la página.",
+    "javascript": "Active JavaScript para comprimir imágenes localmente.",
+    "popular": "Comprimir por formato",
+    "details": "Imágenes fijas de hasta 24 megapíxeles. Los archivos recodificados usan 8 bits por canal, sin metadatos ni perfiles de color.",
+    "back": "Volver a Compress",
+    "png": "Compresión de píxeles sin pérdida con las mismas dimensiones. Una imagen ya optimizada puede ocupar menos.",
+    "lossy": "Ajuste la calidad o indique un tamaño máximo. Las dimensiones solo cambian con su permiso."
+  },
+  "guides(map)": {
+    "compress-jpeg": "Comprimir JPEG",
+    "compress-png": "Comprimir PNG",
+    "compress-webp": "Comprimir WebP",
+    "compress-avif": "Comprimir AVIF"
+  },
+  "summary": "El código fuente de Focale Compress está disponible en GitHub."
+}

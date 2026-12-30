@@ -1,7 +1,10 @@
 {
-  "name": "focale-convert-web",
+  "name": "focale-tools",
   "private": true,
   "dependencies": {
     "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
   }
 }

@@ -13,8 +13,11 @@ FACES = {"ja": "JP", "zh-Hans": "SC", "zh-Hant": "TC"}
 
 def generate(collection: Path, language: str, face: str):
     """Preserve regional glyph forms in the matching locale."""
-    folder = ROOT / "lib/i18n"
-    text = "".join(path.read_text() for path in (folder / language).glob("*.json"))
+    text = "".join(
+        path.read_text()
+        for folder in ("apps", "packages")
+        for path in (ROOT / folder).glob(f"*/lib/i18n/{language}/*.json")
+    )
     text += "日本語简体中文繁體中文画像写真圖片照片文件檔案图像圖像测试測試テストロゴ"
     index = {"JP": 0, "SC": 2, "TC": 3}[face]
     font = TTFont(collection, fontNumber=index, recalcTimestamp=False)
@@ -27,12 +30,12 @@ def generate(collection: Path, language: str, face: str):
     subsetter.populate(text="".join(c for c in text if ord(c) >= 0x3000))
     subsetter.subset(font)
     instantiateVariableFont(font, {"wght": 400}, inplace=True)
-    family = f"Convert {face}"
+    family = f"Tools {face}"
     for record in font["name"].names:
         if record.nameID in (1, 3, 4, 6):
             name = family.replace(" ", "") if record.nameID == 6 else family
             record.string = name.encode(record.getEncoding())
-    font.save(ROOT / f"assets/fonts/{face}.ttf")
+    font.save(ROOT / f"packages/focale_tools/assets/fonts/{face}.ttf")
 
 
 if __name__ == "__main__":

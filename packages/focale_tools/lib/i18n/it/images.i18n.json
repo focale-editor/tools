@@ -1,0 +1,21 @@
+{
+  "add": "Aggiungi",
+  "archive": "Scarica ZIP",
+  "archiveError": "Impossibile creare lo ZIP. Scarica i file singolarmente.",
+  "cancel": "Annulla",
+  "clear": "Rimuovi tutto",
+  "depth": "La profondità di colore viene ridotta a 8 bit per canale.",
+  "files": "File",
+  "format": "Formato di uscita",
+  "limit": "Seleziona fino a 20 file da 64 MiB ciascuno.",
+  "metadata": "I metadati vengono rimossi.",
+  "noPreview": "Anteprima non disponibile",
+  "outputLimit": "I risultati superano 96 MiB. Riduci il numero di file o la qualità.",
+  "quality": "Qualità",
+  "remove": "Rimuovi {file}",
+  "save": "Scarica",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "Le aree trasparenti diventano bianche.",
+  "unsupported": "Formato sconosciuto, file danneggiato o immagine troppo grande."
+}

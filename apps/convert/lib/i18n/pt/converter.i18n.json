@@ -1,0 +1,18 @@
+{
+  "threshold": "Limiar de preto",
+  "preserve": "Os caminhos e o texto do SVG são preservados.",
+  "trace": "A vetorização cria caminhos pretos sobre um fundo transparente. Experimente logotipos ou desenhos a traço.",
+  "firstPage": "Apenas a primeira página é convertida.",
+  "flatten": "O documento exportado contém uma única imagem com as camadas mescladas.",
+  "animation": "Só o primeiro quadro das animações é convertido.",
+  "previewLimit": "O limite para a prévia é de {size}.",
+  "missingComposite": "Este arquivo do Photoshop não tem uma imagem mesclada e suas camadas não são compatíveis.",
+  "photoshopLayers": "A imagem será composta a partir dos pixels das camadas. Alguns efeitos podem variar.",
+  "photoshop": "Será usada a imagem mesclada salva no arquivo do Photoshop.",
+  "convert": "Converter",
+  "converting": "Convertendo…",
+  "emptyTrace": "O traçado está vazio ou é complexo demais. Ajuste o limiar ou use um desenho mais simples.",
+  "edit": "Editar o original no Focale",
+  "editError": "Transferência indisponível. Permita pop-ups e abra o arquivo no Focale.",
+  "icon": "Tamanhos de até {limit} px em um único arquivo. A imagem fica centralizada sobre um fundo transparente."
+}

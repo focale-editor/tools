@@ -1,0 +1,29 @@
+{
+  "heading": "Image converter",
+  "description": "Convert photos and illustrations directly in your browser without uploading them to a server.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG and more",
+  "title": "Convert {source} to {target}",
+  "labels(map)": {
+    "loading": "Opening the converter…",
+    "error": "The converter could not start. Reload this page to try again.",
+    "javascript": "Enable JavaScript to convert files locally.",
+    "popular": "Popular conversions",
+    "input": "Input",
+    "output": "Output",
+    "details": "24 megapixels. Raster output uses 8-bit source pixels without metadata. GIF, APNG and WebP can keep animation. PDF and PDF-compatible AI use the first page. Layered documents and Focale projects have partial support. SVG and SVGZ keep the original markup when converted to each other.",
+    "back": "Back to converter"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Open phone photos on more devices.",
+    "png-to-webp": "Adjust compression for web publishing while keeping transparent areas.",
+    "psd-to-png": "Convert a Photoshop file to PNG while keeping the layers in the original.",
+    "svg-to-png": "Render the illustration at its original size using the fonts available in your browser.",
+    "png-to-svg": "Trace a logo or line drawing into editable black paths. Adjust the threshold before exporting.",
+    "jxl-to-png": "Make a JPEG XL viewable in more apps.",
+    "png-to-ico": "Create a Windows icon in multiple sizes up to 256 px while keeping transparency.",
+    "ico-to-png": "Extract the largest supported image from a Windows icon as a PNG.",
+    "png-to-icns": "Create a macOS icon in standard and Retina sizes up to 1024 px.",
+    "icns-to-png": "Extract the largest supported image from a macOS icon as a PNG."
+  },
+  "summary": "The source code for Focale Convert is available on GitHub."
+}

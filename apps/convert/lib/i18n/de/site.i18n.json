@@ -1,0 +1,29 @@
+{
+  "heading": "Bildkonverter",
+  "description": "Fotos und Illustrationen direkt im Browser umwandeln, ohne Dateien auf einen Server hochzuladen.",
+  "types": "PNG, JPEG, WebP, HEIC, PSD, SVG und mehr",
+  "title": "{source} in {target} umwandeln",
+  "labels(map)": {
+    "loading": "Konverter wird geöffnet…",
+    "error": "Der Konverter konnte nicht starten. Laden Sie die Seite erneut.",
+    "javascript": "Aktivieren Sie JavaScript, um Dateien lokal umzuwandeln.",
+    "popular": "Beliebte Konvertierungen",
+    "input": "Eingabe",
+    "output": "Ausgabe",
+    "details": "Maximal 24 Megapixel. Bilder werden mit 8 Bit ohne Metadaten konvertiert. GIF, APNG und WebP können Animationen erhalten. Bei PDF und PDF-kompatiblen AI-Dateien wird die erste Seite gelesen. Dokumente mit Ebenen und Focale-Projekte werden teilweise unterstützt. Beim Wechsel zwischen SVG und SVGZ bleibt das Markup erhalten.",
+    "back": "Zurück zum Konverter"
+  },
+  "guides(map)": {
+    "heic-to-jpg": "Öffnen Sie Handyfotos auf weiteren Geräten.",
+    "png-to-webp": "Passen Sie die Komprimierung für das Web an und erhalten Sie transparente Bereiche.",
+    "psd-to-png": "Wandeln Sie eine Photoshop-Datei in PNG um. Die Ebenen bleiben im Original erhalten.",
+    "svg-to-png": "Exportieren Sie die Grafik in Originalgröße mit den im Browser verfügbaren Schriften.",
+    "png-to-svg": "Wandeln Sie ein Logo oder eine Strichzeichnung in bearbeitbare schwarze Pfade um. Passen Sie vor dem Export den Schwellenwert an.",
+    "jxl-to-png": "Öffnen Sie JPEG XL in weiteren Anwendungen.",
+    "png-to-ico": "Erstellen Sie ein Windows-Symbol in mehreren Größen bis 256 px mit Transparenz.",
+    "ico-to-png": "Speichern Sie das größte lesbare Bild eines Windows-Symbols als PNG.",
+    "png-to-icns": "Erstellen Sie ein macOS-Symbol in Standard- und Retina-Größen bis 1024 px.",
+    "icns-to-png": "Speichern Sie das größte lesbare Bild eines macOS-Symbols als PNG."
+  },
+  "summary": "Den Quellcode von Focale Convert finden Sie auf GitHub."
+}

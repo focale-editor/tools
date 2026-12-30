@@ -1,0 +1,22 @@
+{
+  "heading": "Kompresja obrazów",
+  "description": "Zmniejsz rozmiar zdjęć i porównaj efekt w przeglądarce. Pliki pozostają na Twoim urządzeniu.",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "Kompresowanie…",
+    "error": "Nie udało się uruchomić aplikacji. Odśwież stronę.",
+    "javascript": "Włącz JavaScript, aby kompresować obrazy lokalnie.",
+    "popular": "Kompresja według formatu",
+    "details": "Obrazy statyczne do 24 megapikseli. Ponownie kodowane pliki mają 8 bitów na kanał i nie zawierają metadanych ani profili kolorów.",
+    "back": "Wróć do Compress",
+    "png": "Bezstratna kompresja pikseli przy zachowaniu wymiarów. Zoptymalizowany plik może być mniejszy.",
+    "lossy": "Ustaw jakość lub maksymalny rozmiar pliku. Wymiary zmieniają się tylko za Twoją zgodą."
+  },
+  "guides(map)": {
+    "compress-jpeg": "Kompresuj JPEG",
+    "compress-png": "Kompresuj PNG",
+    "compress-webp": "Kompresuj WebP",
+    "compress-avif": "Kompresuj AVIF"
+  },
+  "summary": "Kod źródłowy Focale Compress jest dostępny na GitHubie."
+}

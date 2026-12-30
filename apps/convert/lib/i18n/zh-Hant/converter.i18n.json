@@ -1,0 +1,18 @@
+{
+  "threshold": "黑色臨界值",
+  "preserve": "保留 SVG 的路徑與文字。",
+  "trace": "圖片會轉換成透明背景上的黑色路徑，適合標誌和線稿。",
+  "firstPage": "只轉換第一頁。",
+  "flatten": "匯出的文件只包含一張合併圖層後的圖片。",
+  "animation": "動畫僅轉換第一個影格。",
+  "previewLimit": "僅支援預覽大小不超過 {size} 的檔案。",
+  "missingComposite": "此 Photoshop 檔案沒有合併影像，且其圖層不受支援。",
+  "photoshopLayers": "將使用已儲存的圖層像素合成影像。部分效果可能有所不同。",
+  "photoshop": "將使用 Photoshop 檔案中儲存的合併影像。",
+  "convert": "轉換",
+  "converting": "正在轉換…",
+  "emptyTrace": "路徑空白或過於複雜。請調整臨界值或嘗試較簡單的圖案。",
+  "edit": "在 Focale 編輯原圖",
+  "editError": "無法傳送檔案。請允許彈出式視窗並從 Focale 開啟檔案。",
+  "icon": "將最大為 {limit} 像素的多種尺寸儲存於同一個檔案，影像會在透明背景上置中。"
+}

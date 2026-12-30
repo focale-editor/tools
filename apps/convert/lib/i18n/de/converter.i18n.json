@@ -1,0 +1,18 @@
+{
+  "threshold": "Schwarzschwelle",
+  "preserve": "Pfade und Text der SVG-Datei bleiben erhalten.",
+  "trace": "Die Vektorisierung erzeugt schwarze Pfade auf transparentem Grund. Logos und Strichzeichnungen eignen sich besonders gut.",
+  "firstPage": "Nur die erste Seite wird konvertiert.",
+  "flatten": "Das exportierte Dokument enthält ein einziges, auf eine Ebene reduziertes Bild.",
+  "animation": "Bei Animationen wird nur das erste Bild konvertiert.",
+  "previewLimit": "Die Vorschau ist auf {size} beschränkt.",
+  "missingComposite": "Diese Photoshop-Datei hat kein Gesamtbild und ihre Ebenen werden nicht unterstützt.",
+  "photoshopLayers": "Das Bild wird aus den gespeicherten Ebenenpixeln zusammengesetzt. Manche Effekte können abweichen.",
+  "photoshop": "Verwendet wird das in der Photoshop-Datei gespeicherte Gesamtbild.",
+  "convert": "Umwandeln",
+  "converting": "Wird umgewandelt…",
+  "emptyTrace": "Der Pfad ist leer oder zu komplex. Ändern Sie den Schwellenwert oder wählen Sie eine einfachere Zeichnung.",
+  "edit": "Original in Focale bearbeiten",
+  "editError": "Übertragung nicht möglich. Erlauben Sie Pop-ups und öffnen Sie die Datei in Focale.",
+  "icon": "Größen bis {limit} px in einer Datei. Das Bild wird auf transparentem Hintergrund zentriert."
+}

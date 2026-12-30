@@ -14,7 +14,7 @@ sass=${SASS:-"$site/node_modules/.bin/sass"}
 if [[ ! -x "$sass" ]]; then
   sass=sass
 fi
-"$sass" --no-source-map --no-error-css "$theme/theme.scss" "$root/web/brand/theme.css"
-cp "$theme/LICENSE" "$root/web/notices/web-theme.txt"
-cp "$site"/public/images/branding/{aperture,f,hero_background_dark}.svg "$root/web/brand/"
-cp "$site/public/favicon.ico" "$root/web/"
+"$sass" --no-source-map --no-error-css "$theme/theme.scss" "$root/packages/focale_site/web/brand/theme.css"
+cp "$theme/LICENSE" "$root/packages/focale_site/web/notices/web-theme.txt"
+cp "$site"/public/images/branding/{aperture,f,hero_background_dark}.svg "$root/packages/focale_site/web/brand/"
+cp "$site/public/favicon.ico" "$root/packages/focale_site/web/"

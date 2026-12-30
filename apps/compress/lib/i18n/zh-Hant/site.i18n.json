@@ -1,0 +1,22 @@
+{
+  "heading": "圖片壓縮",
+  "description": "在瀏覽器中縮小圖片檔案並比較效果。檔案始終保留在您的裝置上。",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "壓縮中…",
+    "error": "無法啟動，請重新載入頁面。",
+    "javascript": "請啟用 JavaScript 以在本機壓縮圖片。",
+    "popular": "依格式壓縮",
+    "details": "支援最高 2,400 萬畫素的靜態圖片。重新編碼的檔案使用每色版 8 位元，不含中繼資料及色彩描述檔。",
+    "back": "返回 Compress",
+    "png": "在原始尺寸下無損壓縮畫素。已最佳化的檔案可能更小。",
+    "lossy": "調整品質或設定檔案大小上限。只在您允許時縮小圖片尺寸。"
+  },
+  "guides(map)": {
+    "compress-jpeg": "壓縮 JPEG",
+    "compress-png": "壓縮 PNG",
+    "compress-webp": "壓縮 WebP",
+    "compress-avif": "壓縮 AVIF"
+  },
+  "summary": "可在 GitHub 上查看 Focale Compress 的原始碼。"
+}

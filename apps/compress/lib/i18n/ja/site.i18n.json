@@ -1,0 +1,22 @@
+{
+  "heading": "画像圧縮",
+  "description": "ブラウザで写真のファイルサイズを小さくし、圧縮前後を比較できます。画像が端末から送信されることはありません。",
+  "types": "JPEG · PNG · WebP · AVIF",
+  "labels(map)": {
+    "loading": "圧縮中…",
+    "error": "起動できません。ページを再読み込みしてください。",
+    "javascript": "端末で画像を圧縮するには JavaScript を有効にしてください。",
+    "popular": "形式別の圧縮",
+    "details": "最大 2,400 万画素の静止画に対応。再エンコード後は各チャンネル 8 ビットで、メタデータとカラープロファイルは含まれません。",
+    "back": "Compress に戻る",
+    "png": "元の寸法では画素を劣化させずに圧縮します。最適化済みのファイルのほうが小さい場合があります。",
+    "lossy": "画質またはファイルサイズの上限を指定できます。許可した場合にのみ画像の寸法を変更します。"
+  },
+  "guides(map)": {
+    "compress-jpeg": "JPEG を圧縮",
+    "compress-png": "PNG を圧縮",
+    "compress-webp": "WebP を圧縮",
+    "compress-avif": "AVIF を圧縮"
+  },
+  "summary": "Focale Compress のソースコードは GitHub で公開しています。"
+}

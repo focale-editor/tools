@@ -1,0 +1,21 @@
+{
+  "add": "Dodaj",
+  "archive": "Pobierz ZIP",
+  "archiveError": "Nie udało się utworzyć archiwum ZIP. Pobierz pliki osobno.",
+  "cancel": "Anuluj",
+  "clear": "Wyczyść wszystko",
+  "depth": "Głębia kolorów zostanie zmniejszona do 8 bitów na kanał.",
+  "files": "Pliki",
+  "format": "Format wyjściowy",
+  "limit": "Wybierz do 20 plików o rozmiarze do 64 MiB każdy.",
+  "metadata": "Metadane zostaną usunięte.",
+  "noPreview": "Podgląd niedostępny",
+  "outputLimit": "Wyniki przekraczają 96 MiB. Zmniejsz liczbę plików lub jakość.",
+  "quality": "Jakość",
+  "remove": "Usuń {file}",
+  "save": "Pobierz",
+  "size": "{value} MiB",
+  "small": "{value} KiB",
+  "transparent": "Przezroczyste obszary staną się białe.",
+  "unsupported": "Nieznany format, uszkodzony plik lub zbyt duży obraz."
+}

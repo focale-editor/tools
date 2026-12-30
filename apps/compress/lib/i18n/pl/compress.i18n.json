@@ -1,0 +1,19 @@
+{
+  "same": "Format źródłowy",
+  "original": "Oryginał",
+  "result": "Wynik",
+  "target": "Docelowy rozmiar",
+  "resize": "Zezwól na zmniejszenie wymiarów",
+  "missed": "Przekroczono docelowy rozmiar",
+  "kept": "Oryginał jest już tak samo mały lub mniejszy.",
+  "animated": "Animowane obrazy nie są obsługiwane.",
+  "previous": "Poprzedni obraz",
+  "next": "Następny obraz",
+  "fit": "Dopasuj",
+  "resume": "Wznów",
+  "compare": "Porównaj oryginał i wynik",
+  "invalid": "Wpisz dodatnią wartość.",
+  "lossless": "Kompresja bezstratna",
+  "total": "Łącznie",
+  "busy": "Kompresowanie…"
+}

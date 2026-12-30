@@ -1,0 +1,18 @@
+{
+  "threshold": "Soglia del nero",
+  "preserve": "I tracciati e il testo del file SVG vengono mantenuti.",
+  "trace": "Il risultato è un tracciato nero su sfondo trasparente. Prova con loghi e disegni al tratto.",
+  "firstPage": "Viene convertita solo la prima pagina.",
+  "flatten": "Il documento esportato contiene una sola immagine con i livelli uniti.",
+  "animation": "Viene convertito solo il primo fotogramma delle animazioni.",
+  "previewLimit": "Il limite per le anteprime è di {size}.",
+  "missingComposite": "Questo file Photoshop non ha un’immagine composita e i suoi livelli non sono supportati.",
+  "photoshopLayers": "L’immagine verrà ricomposta dai pixel dei livelli. Alcuni effetti possono variare.",
+  "photoshop": "Verrà usata l’immagine composita salvata nel file di Photoshop.",
+  "convert": "Converti",
+  "converting": "Conversione…",
+  "emptyTrace": "Tracciato vuoto o troppo complesso. Regola la soglia o prova un disegno più semplice.",
+  "edit": "Modifica l’originale in Focale",
+  "editError": "Trasferimento non disponibile. Consenti le finestre a comparsa e apri il file da Focale.",
+  "icon": "Più dimensioni fino a {limit} px in un solo file. L’immagine viene centrata su uno sfondo trasparente."
+}
