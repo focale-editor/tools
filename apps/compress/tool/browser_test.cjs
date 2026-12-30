@@ -1,5 +1,5 @@
 // Exercise a real release with deterministic, locally generated image data.
-const { chromium } = require("playwright");
+const { openPage, run } = require("../../../tool/browser.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const origin = process.env.COMPRESS_ORIGIN || "http://127.0.0.1:8772";
@@ -72,34 +72,11 @@ function landscape() {
 }
 
 async function check(browser) {
-  const page = await browser.newPage({
+  const { page, errors, button, press, download } = await openPage(browser, origin, {
     locale: "fr",
     viewport: { width: 1366, height: 1010 },
-    acceptDownloads: true,
   });
   page.setDefaultTimeout(15000);
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (
-      !["blob:", "data:"].includes(url.protocol) &&
-      (url.origin !== new URL(origin).origin || request.method() !== "GET")
-    )
-      errors.push(request.url());
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400) errors.push(response.url());
-  });
-  const button = (name) => page.getByRole("button", { name, exact: true });
-  async function press(target) {
-    if (typeof target === "string") target = button(target);
-    await target.waitFor();
-    await target.scrollIntoViewIfNeeded();
-    const box = await target.boundingBox();
-    assert.ok(box);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  }
   async function select(format) {
     await press(
       page.getByRole("textbox", { name: "Format de sortie", exact: true }),
@@ -110,12 +87,9 @@ async function check(browser) {
     await button("Télécharger").waitFor();
   }
   async function save(label, name) {
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      press(label),
-    ]);
-    assert.equal(download.suggestedFilename(), name);
-    return fs.readFile(await download.path());
+    const file = await download(label);
+    assert.equal(file.suggestedFilename(), name);
+    return fs.readFile(await file.path());
   }
   async function dimensions(data) {
     return page.evaluate(async (base64) => {
@@ -261,16 +235,5 @@ async function check(browser) {
     await page.close();
   }
 }
-(async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME || undefined,
-  });
-  try {
-    await check(browser);
-  } finally {
-    await browser.close();
-  }
-})().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+
+run(check);

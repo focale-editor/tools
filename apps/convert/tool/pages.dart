@@ -26,7 +26,6 @@ Map<String, String> renderPages({required String editorOrigin, required String s
       locales: AppLocale.values,
       baseLocale: AppLocaleUtils.instance.baseLocale,
       language: (locale) => locale.languageTag,
-      components: {.images, .pdf, .raw},
       preset: 'format',
       script: 'convert.js',
       accept: [...inputFormats.keys, ...inputAliases].map((ext) => '.$ext').join(','),
@@ -59,10 +58,4 @@ Map<String, String> renderPages({required String editorOrigin, required String s
     );
 
 /// Builds the static, crawlable distribution.
-void main(List<String> arguments) => writePages(
-  renderPages(
-    editorOrigin: arguments.first,
-    siteOrigin: arguments[1],
-    basePath: arguments.length == 2 ? '' : arguments[2],
-  ),
-);
+void main(List<String> arguments) => writePages(arguments, renderPages);

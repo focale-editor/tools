@@ -1,26 +1,13 @@
 // Exercise the built distribution, including the locally hosted PDF renderer.
-const { chromium } = require("playwright");
+const { openPage, run } = require("../../../tool/browser.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const origin = process.env.BOOKLET_ORIGIN || "http://127.0.0.1:8770";
 
 async function check(browser) {
-  const page = await browser.newPage({
+  const { page, errors, button, press, download: saveFile } = await openPage(browser, origin, {
     locale: "zh-TW",
     viewport: { width: 1366, height: 980 },
-    acceptDownloads: true,
-  });
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (req) => {
-    const url = new URL(req.url());
-    if (!["blob:", "data:"].includes(url.protocol) &&
-        (url.origin !== new URL(origin).origin || req.method() !== "GET")) {
-      errors.push(req.method() + " " + req.url());
-    }
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400) errors.push(response.url());
   });
   // Track successful renders, without substituting a preview or bypassing the worker.
   await page.addInitScript(() => {
@@ -42,15 +29,6 @@ async function check(browser) {
       };
     });
   });
-  const button = (name) => page.getByRole("button", { name, exact: true });
-  async function press(target) {
-    if (typeof target === "string") target = button(target);
-    await target.waitFor({ timeout: 8000 });
-    await target.scrollIntoViewIfNeeded();
-    const box = await target.boundingBox();
-    assert.ok(box);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  }
   async function select(field, choice) {
     await press(page.getByRole("textbox", { name: field, exact: true }));
     await press(page.getByRole("radio", { name: choice, exact: true }));
@@ -62,10 +40,7 @@ async function check(browser) {
     await page.waitForFunction((n) => window.renders > n, before);
   }
   async function save(label, filename) {
-    const [download] = await Promise.all([
-      page.waitForEvent("download", { timeout: 10000 }),
-      press(label),
-    ]);
+    const download = await saveFile(label);
     assert.equal(download.suggestedFilename(), filename);
     if (process.env.BOOKLET_OUTPUT)
       await download.saveAs(process.env.BOOKLET_OUTPUT + "/" + filename);
@@ -190,11 +165,4 @@ async function check(browser) {
   }
 }
 
-(async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME });
-  try {
-    await check(browser);
-  } finally {
-    await browser.close();
-  }
-})();
+run(check);

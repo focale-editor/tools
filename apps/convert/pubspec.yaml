@@ -13,8 +13,6 @@ dependencies:
   focale_raster: ^0.1.0
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   animcodec: ^0.2.2
   archive: ^4.8.3
   compose:
@@ -25,6 +23,7 @@ dependencies:
   forui: ^0.28.1
   imcodec: ^0.5.11
   imcodec_native: 0.2.12
+  intl: ^0.20.3
   material_ui: ^1.13.0
   psdkit: ^0.6.3
   slang: ^4.19.3
@@ -38,7 +37,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  html: ^0.15.8
   focale_site: ^0.1.0
   test: ^1.31.1
 

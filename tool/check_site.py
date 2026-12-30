@@ -6,17 +6,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from build import ROOT, TOOLS
+from build import COMPONENTS, ROOT, TOOLS
 
-PDF_ASSETS = ("pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "notices/pdfjs.txt")
-CODECS = ("assets/packages/imcodec_native/assets/web/imcodec_native.wasm", "notices/codecs.txt")
 ASSETS = {
-    "booklet": (*PDF_ASSETS, "example.pdf"),
-    "compress": CODECS,
-    "convert": (
-        *PDF_ASSETS, *CODECS, "document.mjs", "notices/libraw.txt",
-        "assets/packages/rawkit/assets/web/rawkit_web.wasm",
+    "images": ("assets/packages/imcodec_native/assets/web/imcodec_native.wasm", "notices/codecs.txt"),
+    "pdf": (
+        "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "pdfjs/render.mjs", "notices/pdfjs.txt",
     ),
+    "raw": ("assets/packages/rawkit/assets/web/rawkit_web.wasm", "notices/libraw.txt"),
 }
 
 
@@ -80,7 +77,8 @@ def check(tool: str, base: str):
         "start.js",
         "language.js",
         "notices/flutter.txt",
-        *ASSETS[tool],
+        *(asset for component in COMPONENTS[tool] for asset in ASSETS.get(component, ())),
+        *(("example.pdf",) if tool == "booklet" else ()),
         "assets/packages/focale_tools/assets/fonts/JP.ttf",
         "assets/packages/focale_tools/assets/fonts/SC.ttf",
         "assets/packages/focale_tools/assets/fonts/TC.ttf",

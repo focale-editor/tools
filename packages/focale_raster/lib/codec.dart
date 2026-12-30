@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
-import 'limits.dart';
-
+import 'package:focale_raster/limits.dart';
 import 'package:imcodec_native/imcodec_native.dart' as img;
 // 0.2.12 exposes asynchronous decoders and encoder request builders, but
 // only its shared backend can submit those requests to the built-in worker.

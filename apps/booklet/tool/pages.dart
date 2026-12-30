@@ -15,7 +15,6 @@ Map<String, String> renderPages({required String editorOrigin, required String s
       locales: AppLocale.values,
       baseLocale: AppLocaleUtils.instance.baseLocale,
       language: (locale) => locale.languageTag,
-      components: {.pdf, .pdfCore},
       preset: 'paper',
       style: 'booklet.css',
       script: 'booklet.js',
@@ -58,10 +57,4 @@ Map<String, String> renderPages({required String editorOrigin, required String s
     );
 
 /// Builds the static, crawlable distribution.
-void main(List<String> arguments) => writePages(
-  renderPages(
-    editorOrigin: arguments.first,
-    siteOrigin: arguments[1],
-    basePath: arguments.length == 2 ? '' : arguments[2],
-  ),
-);
+void main(List<String> arguments) => writePages(arguments, renderPages);

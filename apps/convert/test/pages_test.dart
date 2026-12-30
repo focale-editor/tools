@@ -10,13 +10,11 @@ void main() {
   checkPages(
     renderPages: renderPages,
     languages: [for (final AppLocale locale in AppLocale.values) locale.languageTag],
+    tool: 'convert',
     namespace: 'converter',
     preset: 'format',
     presets: {for (final String slug in AppLocale.en.translations.site.guides.keys) slug: parseGuide(slug).target.name},
     selectLabel: (tag) => siteLabels(tag).images['select']!,
-    images: true,
-    pdf: true,
-    raw: true,
   );
   final Map<String, String> pages = renderPages(
     editorOrigin: 'https://editor.example',

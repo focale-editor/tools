@@ -43,12 +43,12 @@ Keep your originals. Convert targets screen images and supports a subset of
 each document format.
 
 - The raster pipeline uses 8 bits per channel and discards original metadata
-  and colour profiles. JPEG replaces transparency with white.
+  and color profiles. JPEG replaces transparency with white.
 - GIF, APNG and WebP preserve animations when converting between these formats.
   Other outputs use the first frame. Animated conversions are limited to 500
   frames and 192 MiB of decoded data.
 - ICO and ICNS imports use the largest supported image. Exports keep the
-  aspect ratio and centre the artwork on transparent squares. A single file
+  aspect ratio and center the artwork on transparent squares. A single file
   contains standard sizes up to 256 px for ICO or 1024 px for ICNS. Raster
   artwork is never enlarged. ICNS images stored solely as JPEG 2000 are
   unsupported.
@@ -59,7 +59,7 @@ each document format.
   Vector masks and some adjustments still require a merged image.
 - XCF imports include gzip, bzip2 and xz wrappers. Some GIMP blend modes,
   floating selections and live filters are unsupported. Photoshop and GIMP
-  effects and colours may differ from the original application.
+  effects and colors may differ from the original application.
 - Focale photo projects support version 1 RGB8 sRGB raster layers, simple
   masks, groups and integer translations. PSD, PSB, XCF and Focale exports
   each contain one rendered layer. They do not preserve the source layer tree.

@@ -5,6 +5,7 @@ import 'package:focale_booklet/application/session.dart';
 import 'package:focale_booklet/domain/booklet.dart';
 import 'package:focale_booklet/i18n/strings.g.dart';
 import 'package:focale_tools/shared/button_label.dart';
+import 'package:focale_tools/workspace.dart';
 import 'package:forui/forui.dart';
 
 /// Only one group of advanced options is visible at a time.
@@ -33,122 +34,110 @@ class _PrintSettingsState extends ConsumerState<PrintSettings> {
     final FThemeData theme = context.theme;
     final AsyncValue<void> export = ref.watch(exportProvider);
     final bool proof = plan.settings.proof;
-    return ColoredBox(
-      color: theme.colors.muted,
-      child: Padding(
-        padding: const .all(18),
+    return ToolPanel(
+      controls: _FitControls(
+        onHeight: ref.read(hostProvider).fit,
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            Expanded(
-              child: _FitControls(
-                onHeight: ref.read(hostProvider).fit,
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    if (!_advanced || proof) ...[
-                      _Basics(plan: plan),
-                      if (!proof) ...[
-                        const SizedBox(height: 12),
-                        FButton(
-                          variant: .ghost,
-                          mainAxisAlignment: .start,
-                          prefix: Icon(
-                            FLucideIcons.slidersHorizontal,
-                            color: plan.layout.customized ? theme.colors.primary : null,
-                          ),
-                          suffix: const Icon(FLucideIcons.chevronRight),
-                          onPress: () => setState(() => _advanced = true),
-                          child: ButtonLabel(t.booklet.advanced),
-                        ),
-                      ],
-                    ] else ...[
-                      Row(
-                        children: [
-                          FButton(
-                            variant: .ghost,
-                            mainAxisSize: .min,
-                            size: .sm,
-                            prefix: const Icon(FLucideIcons.arrowLeft),
-                            onPress: () => setState(() => _advanced = false),
-                            child: Text(t.booklet.basics),
-                          ),
-                          Expanded(
-                            child: Align(
-                              alignment: .centerRight,
-                              child: FButton(
-                                size: .sm,
-                                mainAxisSize: .min,
-                                prefix: const Icon(FLucideIcons.rotateCcw),
-                                variant: .ghost,
-                                onPress: () {
-                                  controller.reset();
-                                  setState(() => _advanced = false);
-                                },
-                                child: ButtonLabel(t.booklet.reset, scaleDown: true),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      for (final _Group group in _Group.values) ...[
-                        FButton(
-                          variant: group == _group ? .secondary : .ghost,
-                          mainAxisAlignment: .spaceBetween,
-                          onPress: () => setState(() => _group = _group == group ? null : group),
-                          suffix: Icon(group == _group ? FLucideIcons.chevronUp : FLucideIcons.chevronDown),
-                          child: ButtonLabel(switch (group) {
-                            .page => t.booklet.adjust,
-                            .binding => t.booklet.binding,
-                            .print => t.booklet.mode,
-                          }),
-                        ),
-                        if (group == _group)
-                          Padding(
-                            padding: const .symmetric(vertical: 12),
-                            child: _Advanced(key: ValueKey(group), group: group, plan: plan),
-                          ),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        t.booklet.stored,
-                        style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground),
-                      ),
-                    ],
-                  ],
+            if (!_advanced || proof) ...[
+              _Basics(plan: plan),
+              if (!proof) ...[
+                const SizedBox(height: 12),
+                FButton(
+                  variant: .ghost,
+                  mainAxisAlignment: .start,
+                  prefix: Icon(
+                    FLucideIcons.slidersHorizontal,
+                    color: plan.layout.customized ? theme.colors.primary : null,
+                  ),
+                  suffix: const Icon(FLucideIcons.chevronRight),
+                  onPress: () => setState(() => _advanced = true),
+                  child: ButtonLabel(t.booklet.advanced),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (plan.source.info!.annotations && !proof)
-              Padding(
-                padding: const .only(bottom: 10),
-                child: Text(t.booklet.annotations, style: theme.typography.body.xs),
-              ),
-            if (export.hasError) Padding(padding: const .only(bottom: 10), child: Text(t.booklet.exportError)),
-            if (!plan.valid && plan.source.valid && plan.settings.view == ViewMode.pages && !plan.source.loading)
-              Padding(padding: const .only(bottom: 10), child: Text(t.booklet.invalid)),
-            FButton(
-              variant: .outline,
-              onPress: export.isLoading || !proof && !plan.valid ? null : () => controller.update(proof: !proof),
-              prefix: Icon(proof ? FLucideIcons.arrowLeft : FLucideIcons.printer),
-              child: ButtonLabel(proof ? t.booklet.resume : t.booklet.proof),
-            ),
-            const SizedBox(height: 10),
-            if (plan.manual && !plan.zip)
-              const Row(
-                spacing: 8,
+              ],
+            ] else ...[
+              Row(
                 children: [
-                  Expanded(child: _Download(output: .fronts)),
-                  Expanded(child: _Download(output: .backs)),
+                  FButton(
+                    variant: .ghost,
+                    mainAxisSize: .min,
+                    size: .sm,
+                    prefix: const Icon(FLucideIcons.arrowLeft),
+                    onPress: () => setState(() => _advanced = false),
+                    child: Text(t.booklet.basics),
+                  ),
+                  Expanded(
+                    child: Align(
+                      alignment: .centerRight,
+                      child: FButton(
+                        size: .sm,
+                        mainAxisSize: .min,
+                        prefix: const Icon(FLucideIcons.rotateCcw),
+                        variant: .ghost,
+                        onPress: () {
+                          controller.reset();
+                          setState(() => _advanced = false);
+                        },
+                        child: ButtonLabel(t.booklet.reset, scaleDown: true),
+                      ),
+                    ),
+                  ),
                 ],
-              )
-            else
-              const _Download(output: .duplex),
+              ),
+              const SizedBox(height: 8),
+              for (final _Group group in _Group.values) ...[
+                FButton(
+                  variant: group == _group ? .secondary : .ghost,
+                  mainAxisAlignment: .spaceBetween,
+                  onPress: () => setState(() => _group = _group == group ? null : group),
+                  suffix: Icon(group == _group ? FLucideIcons.chevronUp : FLucideIcons.chevronDown),
+                  child: ButtonLabel(switch (group) {
+                    .page => t.booklet.adjust,
+                    .binding => t.booklet.binding,
+                    .print => t.booklet.mode,
+                  }),
+                ),
+                if (group == _group)
+                  Padding(
+                    padding: const .symmetric(vertical: 12),
+                    child: _Advanced(key: ValueKey(group), group: group, plan: plan),
+                  ),
+              ],
+              const SizedBox(height: 8),
+              Text(t.booklet.stored, style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground)),
+            ],
           ],
         ),
       ),
+      actions: [
+        const SizedBox(height: 12),
+        if (plan.source.info!.annotations && !proof)
+          Padding(
+            padding: const .only(bottom: 10),
+            child: Text(t.booklet.annotations, style: theme.typography.body.xs),
+          ),
+        if (export.hasError) Padding(padding: const .only(bottom: 10), child: Text(t.booklet.exportError)),
+        if (!plan.valid && plan.source.valid && plan.settings.view == ViewMode.pages && !plan.source.loading)
+          Padding(padding: const .only(bottom: 10), child: Text(t.booklet.invalid)),
+        FButton(
+          variant: .outline,
+          onPress: export.isLoading || !proof && !plan.valid ? null : () => controller.update(proof: !proof),
+          prefix: Icon(proof ? FLucideIcons.arrowLeft : FLucideIcons.printer),
+          child: ButtonLabel(proof ? t.booklet.resume : t.booklet.proof),
+        ),
+        const SizedBox(height: 10),
+        if (plan.manual && !plan.zip)
+          const Row(
+            spacing: 8,
+            children: [
+              Expanded(child: _Download(output: .fronts)),
+              Expanded(child: _Download(output: .backs)),
+            ],
+          )
+        else
+          const _Download(output: .duplex),
+      ],
     );
   }
 }

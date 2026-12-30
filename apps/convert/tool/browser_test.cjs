@@ -1,6 +1,6 @@
 // Run with Playwright and a local release build. Set EDITOR_ORIGIN to exercise
 // the optional, separately built Focale Web handoff.
-const { chromium } = require("playwright");
+const { openPage, run } = require("../../../tool/browser.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
@@ -84,39 +84,14 @@ async function checkLanguages(browser) {
 }
 
 async function check(browser, directory) {
-  const page = await browser.newPage({
+  const { page, errors, button, press, download: saveFile } = await openPage(browser, origin, {
     viewport: { width: 1366, height: 960 },
-    acceptDownloads: true,
-  });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("request", (req) => {
-    if (
-      !["blob:", "data:"].includes(new URL(req.url()).protocol) &&
-      (new URL(req.url()).origin !== new URL(origin).origin ||
-        req.method() !== "GET")
-    )
-      errors.push(req.method() + " " + req.url());
   });
   const fallbacks = [];
   page.on("response", (response) => {
-    if (response.status() >= 400)
-      errors.push(response.status() + " " + response.url());
-    else if (/\/fallback\/noto/.test(response.url()))
+    if (response.ok() && /\/fallback\/noto/.test(response.url()))
       fallbacks.push(response.url());
   });
-  const button = (name) => page.getByRole("button", { name, exact: true });
-  async function press(name) {
-    const target = button(name);
-    await target.waitFor();
-    await target.scrollIntoViewIfNeeded();
-    const bounds = await target.boundingBox();
-    assert.ok(bounds);
-    await page.mouse.click(
-      bounds.x + bounds.width / 2,
-      bounds.y + bounds.height / 2,
-    );
-  }
   async function open(route, files) {
     await page.goto(origin + "/fr/" + route);
     assert.equal(await page.locator("flutter-view").count(), 0);
@@ -132,10 +107,7 @@ async function check(browser, directory) {
   async function download(label = "Télécharger") {
     await press("Convertir");
     await button(label).waitFor();
-    const [file] = await Promise.all([
-      page.waitForEvent("download"),
-      press(label),
-    ]);
+    const file = await saveFile(label);
     const location = path.join(directory, file.suggestedFilename());
     await file.saveAs(location);
     return location;
@@ -308,18 +280,13 @@ async function check(browser, directory) {
   assert.deepEqual(errors, []);
 }
 
-(async () => {
+run(async (browser) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "focale-convert-"));
-  const browser = await chromium.launch({ executablePath: process.env.CHROME });
   try {
     await checkLanguages(browser);
     await check(browser, directory);
     console.log("Browser conversions, downloads and network checks passed.");
   } finally {
-    await browser.close();
     await fs.rm(directory, { recursive: true, force: true });
   }
-})().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
 });

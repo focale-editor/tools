@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:focale_tools/files.dart';
 import 'package:focale_tools/workspace.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, GlobalMaterialLocalizations;
 import 'package:web/web.dart' as web;
@@ -50,8 +51,48 @@ void downloadFile(String name, Uint8List bytes, {String type = 'application/octe
   Timer(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
 }
 
+/// Runs one job in a dedicated worker and releases its memory afterwards.
+///
+/// Returns null if the worker rejects the job. A crash, a delay of more than
+/// one minute or [cancellation] stops the worker and throws an error.
+Future<JSAny?> runWorker(String script, List<Object> request, {Future<Never>? cancellation}) async {
+  final web.Worker worker = web.Worker(script.toJS);
+  final Completer<JSAny?> reply = Completer();
+  try {
+    worker.onmessage = ((web.MessageEvent event) {
+      if (!reply.isCompleted) reply.complete(event.data);
+    }).toJS;
+    worker.onerror = ((web.Event event) {
+      if (!reply.isCompleted) reply.completeError(StateError('Worker stopped.'));
+    }).toJS;
+    worker.postMessage(request.jsify());
+    return await Future.any([reply.future, ?cancellation]).timeout(const Duration(minutes: 1));
+  } finally {
+    worker.terminate();
+  }
+}
+
+/// Reads a setting from the localized page, or null if it is absent or empty.
+String? pageAttribute(String name) => switch (web.document.documentElement!.getAttribute(name)) {
+  null || '' => null,
+  final String value => value,
+};
+
+/// Starts the Flutter part of a tool with the providers prepared by its entry point.
+void runTool({
+  required ProviderContainer container,
+  required Locale locale,
+  required Iterable<Locale> supportedLocales,
+  required Widget home,
+}) => runApp(
+  UncontrolledProviderScope(
+    container: container,
+    child: _toolApp(locale: locale, supportedLocales: supportedLocales, home: home),
+  ),
+);
+
 /// Uses the localized page title and its CSS palette throughout Flutter startup.
-Widget toolApp({required Locale locale, required Iterable<Locale> supportedLocales, required Widget home}) {
+Widget _toolApp({required Locale locale, required Iterable<Locale> supportedLocales, required Widget home}) {
   final web.CSSStyleDeclaration style = web.window.getComputedStyle(web.document.documentElement!);
   final FThemeData theme = appTheme(
     language: locale.toLanguageTag(),

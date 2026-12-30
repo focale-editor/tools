@@ -7,6 +7,7 @@ import 'package:focale_booklet/application/session.dart';
 import 'package:focale_booklet/domain/booklet.dart';
 import 'package:focale_booklet/i18n/strings.g.dart';
 import 'package:focale_booklet/presentation/workspace.dart';
+import 'package:focale_tools/files.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, GlobalMaterialLocalizations;
 import 'package:slang_flutter/slang_flutter.dart' show ExtAppLocale, ExtAppLocaleUtils;
@@ -45,7 +46,7 @@ void main() {
       final ProviderContainer container = ProviderContainer(overrides: [hostProvider.overrideWithValue(_Host())]);
       addTearDown(container.dispose);
       await container.read(sourceProvider.notifier).add([
-        (name: 'notes.pdf', size: 10, read: () async => Uint8List(10)),
+        SourceFile(name: 'notes.pdf', size: 10, read: () async => Uint8List(10)),
       ]);
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -80,7 +81,9 @@ void main() {
       await tester.pumpAndSettle();
       settings.update(manual: false, layout: const Layout(signature: 2), view: ViewMode.pages);
       await tester.pumpAndSettle();
-      await container.read(sourceProvider.notifier).add([(name: 'notes.pdf', size: 2, read: () async => Uint8List(2))]);
+      await container.read(sourceProvider.notifier).add([
+        SourceFile(name: 'notes.pdf', size: 2, read: () async => Uint8List(2)),
+      ]);
       await tester.pumpAndSettle();
       expect(find.text(t.booklet.range), findsOneWidget);
       expect(find.text('1–4 / 17').hitTestable(), findsOneWidget);

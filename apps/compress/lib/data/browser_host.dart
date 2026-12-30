@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
@@ -57,27 +56,10 @@ final class BrowserHost implements Host {
 
   @override
   Future<Uint8List> archive(Map<String, Uint8List> files) async {
-    final web.Worker worker = web.Worker('compress_worker.js'.toJS);
-    final Completer<Uint8List> result = Completer();
-    try {
-      worker.onmessage = ((web.MessageEvent event) {
-        if (event.data == null) {
-          result.completeError(Problem.archive);
-        } else {
-          result.complete((event.data as JSUint8Array).toDart);
-        }
-      }).toJS;
-      worker.onerror = ((web.Event event) {
-        if (!result.isCompleted) result.completeError(Problem.archive);
-      }).toJS;
-      worker.postMessage(
-        [
-          for (final file in files.entries) [file.key, file.value],
-        ].jsify(),
-      );
-      return await result.future.timeout(const Duration(minutes: 1));
-    } finally {
-      worker.terminate();
-    }
+    final JSAny? reply = await runWorker('compress_worker.js', [
+      for (final file in files.entries) [file.key, file.value],
+    ]);
+    if (reply == null) throw Problem.archive;
+    return (reply as JSUint8Array).toDart;
   }
 }

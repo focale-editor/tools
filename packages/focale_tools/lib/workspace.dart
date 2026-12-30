@@ -223,3 +223,30 @@ class ValueSlider extends StatelessWidget {
     ],
   );
 }
+
+/// Settings pane with adjustable controls above its fixed actions.
+class ToolPanel extends StatelessWidget {
+  /// Controls filling the available height, usually in a scroll view.
+  final Widget controls;
+
+  /// Notices and buttons that stay visible while the controls scroll.
+  final List<Widget> actions;
+
+  /// Creates the tinted pane shared by all tools.
+  const ToolPanel({super.key, required this.controls, required this.actions});
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.theme.colors.muted,
+    child: Padding(
+      padding: const .all(18),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Expanded(child: controls),
+          ...actions,
+        ],
+      ),
+    ),
+  );
+}

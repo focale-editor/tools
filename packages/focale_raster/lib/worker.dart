@@ -1,7 +1,6 @@
 import 'dart:js_interop';
 
-import 'codec.dart';
-
+import 'package:focale_raster/codec.dart';
 import 'package:web/web.dart' as web;
 
 /// Worker factory installed on the page by ImcodecNative.

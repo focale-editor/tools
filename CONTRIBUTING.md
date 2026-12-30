@@ -11,14 +11,16 @@ Dart resolves all three apps and the shared packages from the root
 
 | Package | Responsibility |
 | --- | --- |
-| [focale_tools](packages/focale_tools) | ForUI theme, responsive workspace, controls, browser files, downloads, ZIPs, image labels and fonts |
-| [focale_site](packages/focale_site) | HTML templates, shared translations, picker, language switcher, notices, branding and Flutter bootstrap |
+| [focale_tools](packages/focale_tools) | ForUI theme, responsive workspace, controls, application startup, browser files, one-off workers, downloads, ZIPs, image labels and fonts |
+| [focale_site](packages/focale_site) | HTML templates, shared translations, picker, language switcher, PDF.js rendering, notices, branding and Flutter bootstrap |
 | [focale_raster](packages/focale_raster) | Shared image limits, still image encoding and decoding, browser worker cancellation |
 
 Each app owns its workflow, help text, presets, tests and optional web scripts.
 The [build](tool/build.py) stages Flutter's two generated inputs in the app's
 `web/` directory and assembles the distribution in `apps/<tool>/build/web`.
-Edit [the templates](packages/focale_site/templates) directly. Each distribution
+Edit [the templates](packages/focale_site/templates) directly.
+[components.json](packages/focale_site/components.json) lists the tools with the
+components that decide their assets, notices and checks. Each distribution
 contains everything it needs to run on its own domain.
 
 ## Checks
@@ -40,7 +42,8 @@ Pass a tool name to any of the three Python commands to check just one site.
 The first build downloads Flutter fallback fonts into `build/fallback_fonts`.
 Use `--offline` with populated caches. Set `CHROME` to test an existing Chromium
 binary. The browser checks run against local HTTP servers and exercise actual
-previews and downloads. They flag unexpected remote requests.
+previews and downloads. They flag unexpected remote requests. Their common
+helpers are in [browser.cjs](tool/browser.cjs).
 
 ## Translations and assets
 
@@ -55,9 +58,10 @@ previews and downloads. They flag unexpected remote requests.
 - Refresh the [Focale website theme](https://github.com/focale-editor/website/tree/main/packages/focale-web-theme)
   with `tool/sync_theme.sh /path/to/website` and Dart Sass. Check the font
   notices under `packages/focale_site/web/notices` when updating fonts.
-- The editor's existing import script accepts the path to `packages/focale_tools`.
-  Keep its MIT sources in `lib/shared` independent of app-specific code.
-- Convert and Booklet use the same PDF.js distribution. When changing it,
+- The editor copies the MIT sources in `packages/focale_tools/lib/shared`. Its
+  repository owns the import script, so keep them independent of app-specific code.
+- Convert and Booklet use the same PDF.js distribution and
+  [page renderer](packages/focale_site/pdfjs/render.mjs). When changing them,
   check the local modules, fonts, decoders, licenses and previews in both apps.
 
 ## Deployment

@@ -326,86 +326,76 @@ class _Settings extends ConsumerWidget {
       if (format.vector && format != .fvector && features.contains(SourceFeature.vector)) t.converter.preserve,
       if (format.iconLimit case final int limit when batch.convertible.isNotEmpty) t.converter.icon(limit: limit),
     ];
-    return ColoredBox(
-      color: theme.colors.muted,
-      child: Padding(
-        padding: const .all(18),
+    return ToolPanel(
+      controls: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: .stretch,
+            Text(t.images.format, style: theme.typography.body.md.copyWith(fontWeight: .w600)),
+            const SizedBox(height: 14),
+            LayoutBuilder(
+              builder: (context, bounds) {
+                final int columns = bounds.maxWidth >= 300 ? 4 : 3;
+                return Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    Text(t.images.format, style: theme.typography.body.md.copyWith(fontWeight: .w600)),
-                    const SizedBox(height: 14),
-                    LayoutBuilder(
-                      builder: (context, bounds) {
-                        final int columns = bounds.maxWidth >= 300 ? 4 : 3;
-                        return Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final OutputFormat option in OutputFormat.values)
-                              SizedBox(
-                                width: (bounds.maxWidth - (columns - 1) * 6) / columns,
-                                child: FButton(
-                                  variant: option == format ? FButtonVariant.primary : FButtonVariant.outline,
-                                  selected: option == format,
-                                  size: .sm,
-                                  onPress: busy ? null : () => controller.configure(format: option),
-                                  child: ButtonLabel(option.shortLabel, scaleDown: true),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 18),
-                    if (trace || quality)
-                      ValueSlider(
-                        key: ValueKey(trace),
-                        label: trace ? t.converter.threshold : t.images.quality,
-                        value: value,
-                        maximum: scale,
-                        unit: trace ? '' : ' %',
-                        onChanged: busy
-                            ? null
-                            : (next) =>
-                                  trace ? controller.configure(threshold: next) : controller.configure(quality: next),
-                      ),
-                    for (final String hint in hints)
-                      Padding(
-                        padding: const .only(top: 8),
-                        child: Text(
-                          hint,
-                          style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground, height: 1.42),
+                    for (final OutputFormat option in OutputFormat.values)
+                      SizedBox(
+                        width: (bounds.maxWidth - (columns - 1) * 6) / columns,
+                        child: FButton(
+                          variant: option == format ? FButtonVariant.primary : FButtonVariant.outline,
+                          selected: option == format,
+                          size: .sm,
+                          onPress: busy ? null : () => controller.configure(format: option),
+                          child: ButtonLabel(option.shortLabel, scaleDown: true),
                         ),
                       ),
                   ],
+                );
+              },
+            ),
+            const SizedBox(height: 18),
+            if (trace || quality)
+              ValueSlider(
+                key: ValueKey(trace),
+                label: trace ? t.converter.threshold : t.images.quality,
+                value: value,
+                maximum: scale,
+                unit: trace ? '' : ' %',
+                onChanged: busy
+                    ? null
+                    : (next) => trace ? controller.configure(threshold: next) : controller.configure(quality: next),
+              ),
+            for (final String hint in hints)
+              Padding(
+                padding: const .only(top: 8),
+                child: Text(
+                  hint,
+                  style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground, height: 1.42),
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-            if (single != null &&
-                single.source.edit != null &&
-                (previewUnavailable ||
-                    single.lacksComposite ||
-                    single.problem == Problem.unsupported ||
-                    single.product != null)) ...[
-              FButton(
-                variant: .outline,
-                prefix: const Icon(FLucideIcons.pencil),
-                onPress: busy ? null : () => controller.edit(single.source),
-                child: ButtonLabel(t.converter.edit),
-              ),
-              const SizedBox(height: 8),
-            ],
-            _Action(batch: batch),
           ],
         ),
       ),
+      actions: [
+        const SizedBox(height: 10),
+        if (single != null &&
+            single.source.edit != null &&
+            (previewUnavailable ||
+                single.lacksComposite ||
+                single.problem == Problem.unsupported ||
+                single.product != null)) ...[
+          FButton(
+            variant: .outline,
+            prefix: const Icon(FLucideIcons.pencil),
+            onPress: busy ? null : () => controller.edit(single.source),
+            child: ButtonLabel(t.converter.edit),
+          ),
+          const SizedBox(height: 8),
+        ],
+        _Action(batch: batch),
+      ],
     );
   }
 }

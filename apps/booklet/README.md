@@ -30,7 +30,7 @@
   per signature (two per signature for manual duplex).
 - **Fine-tune the print.** Advanced options include right binding, fold and
   stitching marks, page numbers, inside margins, scale, rotation and offsets.
-  To compensate for creep, enter the paper thickness in micrometres. For example,
+  To compensate for creep, enter the paper thickness in micrometers. For example,
   100 moves the artwork 0.1 mm towards the spine for each level of nesting.
 - **Use your language.** English, French, German, Spanish, Italian, Japanese,
   Polish, Brazilian Portuguese, Russian, and Simplified and Traditional Chinese
@@ -76,7 +76,7 @@ different signatures on one sheet.
 
 For a **mini-zine**, print one side only. Each sheet makes a separate eight-page
 book. Crease the four columns and two rows. Slit only the middle half of the long
-centre crease. Fold lengthwise, push the ends together to open the slit into a
+center crease. Fold lengthwise, push the ends together to open the slit into a
 diamond, then flatten the panels with page 1 on the front. Enable fold marks to
 show the slit as a dashed line.
 
@@ -90,7 +90,7 @@ show the slit as a dashed line.
   page numbers but remain unprinted.
 - The output keeps original page drawing instructions, text, embedded fonts,
   images and vector paths. Each page is clipped to its visible area. When merging
-  multiple files, document-wide colour profiles and layer visibility settings
+  multiple files, document-wide color profiles and layer visibility settings
   are omitted. Check the preview before printing layered artwork.
 - For a single input, exports keep the title, authors, subject, keywords and
   rights information from PDF properties and supported XMP fields. Focale Booklet
@@ -99,7 +99,7 @@ show the slit as a dashed line.
 - Annotations and form fields are omitted. Flatten them before importing if they
   must appear in print. The new document does not retain bookmarks, interactive
   links or digital signatures. Keep your original.
-- Custom sizes and margins use whole millimetres. Sheet edges range from 50 to
+- Custom sizes and margins use whole millimeters. Sheet edges range from 50 to
   1,000 mm. Scale is relative to the fitted size. Zooming or shifting artwork
   beyond a page edge clips it to that page.
 

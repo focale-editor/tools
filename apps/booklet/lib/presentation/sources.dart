@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_booklet/application/session.dart';
 import 'package:focale_booklet/i18n/strings.g.dart';
+import 'package:focale_tools/files.dart';
 import 'package:focale_tools/shared/button_label.dart';
 import 'package:forui/forui.dart';
 
@@ -55,7 +56,7 @@ class _SourcesState extends ConsumerState<Sources> {
                 child: FButton(
                   variant: .outline,
                   size: .sm,
-                  onPress: parts.length < 20 ? ref.read(hostProvider).choose : null,
+                  onPress: parts.length < maxFiles ? ref.read(hostProvider).choose : null,
                   prefix: const Icon(FLucideIcons.plus),
                   child: ButtonLabel(t.booklet.add, scaleDown: true),
                 ),

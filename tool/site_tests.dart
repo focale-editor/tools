@@ -8,17 +8,15 @@ import 'package:test/test.dart';
 
 /// Runs the same navigation, licensing and translation checks against each real renderer.
 void checkPages({
-  required Map<String, String> Function({required String editorOrigin, required String siteOrigin, String basePath})
-  renderPages,
+  required String tool,
+  required PageRenderer renderPages,
   required List<String> languages,
-  required String namespace,
   required String preset,
   required Map<String, String> presets,
   required String Function(String) selectLabel,
-  required bool images,
-  required bool pdf,
-  required bool raw,
+  String? namespace,
 }) {
+  final Set<Component> components = toolComponents(tool);
   final Map<String, String> pages = renderPages(
     editorOrigin: 'https://editor.example',
     siteOrigin: 'https://tools.example',
@@ -66,9 +64,18 @@ void checkPages({
           expect(document.querySelector('a[href="$theme"]'), isNotNull);
           expect(document.querySelector('a[href="notices/flutter.txt"]'), isNotNull);
           expect(document.querySelector('.codec-panel a[href*="/archive/"]'), isNull);
-          expect(document.querySelector('.codec-panel a[href="notices/codecs.txt"]'), images ? isNotNull : isNull);
-          expect(document.querySelector('a[href="notices/pdfjs.txt"]'), pdf ? isNotNull : isNull);
-          expect(document.querySelector('a[href="notices/libraw.txt"]'), raw ? isNotNull : isNull);
+          expect(
+            document.querySelector('.codec-panel a[href="notices/codecs.txt"]'),
+            components.contains(Component.images) ? isNotNull : isNull,
+          );
+          expect(
+            document.querySelector('a[href="notices/pdfjs.txt"]'),
+            components.contains(Component.pdf) ? isNotNull : isNull,
+          );
+          expect(
+            document.querySelector('a[href="notices/libraw.txt"]'),
+            components.contains(Component.raw) ? isNotNull : isNull,
+          );
           expect(document.querySelector('script[src="start.js"]'), isNull);
           expect(document.querySelector('footer a:last-child')!.attributes['href'], root);
           continue;
@@ -93,8 +100,17 @@ void checkPages({
       siteOrigin: 'https://tools.example',
       basePath: '/demo',
     );
+    expect(site.keys, pages.keys);
+    for (final MapEntry(key: path, value: html) in site.entries) {
+      final Document page = parse(html);
+      expect(page.querySelector('base')!.attributes['href'], '/demo/');
+      expect(page.querySelectorAll('link[hreflang]'), hasLength(languages.length + 1));
+      expect(page.querySelector('.languages [aria-current]')!.attributes['href'], '/demo$path');
+      for (final Element route in page.querySelectorAll('.routes a')) {
+        expect(pages, contains(route.attributes['href']!.substring('/demo'.length)));
+      }
+    }
     final Document document = parse(site['/fr/notices/']!);
-    expect(document.querySelector('base')!.attributes['href'], '/demo/');
     expect(document.querySelector('.brand')!.attributes['href'], '/demo/fr/');
     expect(
       document.querySelector('link[hreflang="x-default"]')!.attributes['href'],
@@ -105,9 +121,13 @@ void checkPages({
     expect(document.querySelector('.open')!.attributes['href'], 'https://editor.example/');
   });
 
+  test('unsafe hosting prefixes are rejected', () {
+    expect(() => renderPages(editorOrigin: '', siteOrigin: '', basePath: '/a/b'), throwsFormatException);
+  });
+
   test('all source catalogs contain the same nonempty keys and parameters without fallback', () {
     for (final String file in [
-      'lib/i18n/@/$namespace',
+      'lib/i18n/@/${namespace ?? tool}',
       'lib/i18n/@/site',
       '../../packages/focale_site/lib/i18n/@/site',
       '../../packages/focale_tools/lib/i18n/@/images',

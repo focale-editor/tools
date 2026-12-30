@@ -3,12 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_booklet/domain/booklet.dart';
 import 'package:focale_booklet/domain/selection.dart';
+import 'package:focale_tools/files.dart';
 
 /// Summary returned by the worker without exposing the source to the UI.
 typedef DocumentInfo = ({int pages, bool annotations});
-
-/// A local file whose bytes are only read after checking the batch limits.
-typedef Picked = ({String name, int size, Future<Uint8List> Function() read});
 
 /// One source in the document pane.
 final class Part {
@@ -134,7 +132,7 @@ class SourceController extends Notifier<Source?> {
   Source? build() => null;
 
   /// Commits a batch atomically, retaining earlier files if one new PDF fails.
-  Future<void> add(List<Picked> files) async {
+  Future<void> add(List<SourceFile> files) async {
     if (files.isEmpty || state?.loading == true) return;
     final Host host = ref.read(hostProvider);
     final int revision = ++_revision;
@@ -146,11 +144,11 @@ class SourceController extends Notifier<Source?> {
     try {
       final int total =
           files.fold(0, (sum, file) => sum + file.size) + previous.fold<int>(0, (sum, file) => sum + file.size);
-      if (parts.length + files.length > 20 || total > maxBytes || files.any((file) => file.size <= 0)) {
+      if (parts.length + files.length > maxFiles || total > maxBytes || files.any((file) => file.size <= 0)) {
         throw const FormatException('Input limit reached.');
       }
       int pages = previous.fold(0, (sum, file) => sum + file.info.pages);
-      for (final Picked file in files) {
+      for (final SourceFile file in files) {
         final Uint8List bytes = await file.read();
         if (revision != _revision) return;
         final int id = ++_id;

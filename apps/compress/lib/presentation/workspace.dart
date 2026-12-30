@@ -31,6 +31,7 @@ String _label(StillFormat format) => switch (format) {
 class Workspace extends ConsumerWidget {
   /// Creates the workspace in the page's bounded Flutter host.
   const Workspace({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Batch batch = ref.watch(batchProvider);
@@ -45,7 +46,10 @@ class Workspace extends ConsumerWidget {
 
 /// One source is decoded for comparison at a time, including in a batch.
 class _Preview extends ConsumerWidget {
+  /// Revision whose selected file is displayed.
   final Batch batch;
+
+  /// Creates the comparison and the batch navigation.
   const _Preview({required this.batch});
 
   @override
@@ -119,7 +123,10 @@ class _Preview extends ConsumerWidget {
 
 /// Output controls share the reduced palette and dimensions of Convert.
 class _Settings extends ConsumerWidget {
+  /// Revision whose options are edited.
   final Batch batch;
+
+  /// Creates the output panel.
   const _Settings({required this.batch});
 
   @override
@@ -152,119 +159,113 @@ class _Settings extends ConsumerWidget {
       ));
     }
 
-    return ColoredBox(
-      color: theme.colors.muted,
-      child: Padding(
-        padding: const .all(18),
+    return ToolPanel(
+      controls: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    FSelect<String>(
-                      label: Text(t.images.format),
-                      items: {t.compress.same: 'same', for (final format in formats) _label(format): format.name},
-                      control: .lifted(
-                        value: options.format?.name ?? 'same',
-                        onChange: (value) {
-                          if (value == null) return;
-                          controller.configure((
-                            format: StillFormat.values.asNameMap()[value],
-                            quality: options.quality,
-                            targetKib: options.targetKib,
-                            resize: options.resize,
-                          ));
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    if (!target) ...[
-                      if (png)
-                        Text(t.compress.lossless)
-                      else
-                        ValueSlider(
-                          label: t.images.quality,
-                          value: options.quality,
-                          onChanged: (value) => change(quality: value),
-                        ),
-                    ],
-                    const SizedBox(height: 12),
-                    FCheckbox(
-                      label: Text(t.compress.target),
-                      value: target,
-                      onChange: (value) => change(useTarget: value),
-                    ),
-                    if (target) ...[
-                      const SizedBox(height: 10),
-                      FTextField(
-                        hint: t.compress.target,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
-                        suffixBuilder: (context, styles, child) => Padding(
-                          padding: const .only(right: 12),
-                          child: Text(
-                            t.images.small(value: '').trim(),
-                            style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground),
-                          ),
-                        ),
-                        control: .managed(
-                          initial: TextEditingValue(text: '${options.targetKib}'),
-                          onChange: (value) => change(size: int.tryParse(value.text) ?? 0),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      FCheckbox(
-                        label: Text(t.compress.resize),
-                        value: options.resize,
-                        onChange: (value) => change(resize: value),
-                      ),
-                    ],
-                    for (final hint in hints)
-                      Padding(
-                        padding: const .only(top: 10),
-                        child: Text(
-                          hint,
-                          style: theme.typography.body.sm.copyWith(
-                            color: hint == t.compress.missed ? theme.colors.foreground : theme.colors.mutedForeground,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+            FSelect<String>(
+              label: Text(t.images.format),
+              items: {t.compress.same: 'same', for (final format in formats) _label(format): format.name},
+              control: .lifted(
+                value: options.format?.name ?? 'same',
+                onChange: (value) {
+                  if (value == null) return;
+                  controller.configure((
+                    format: StillFormat.values.asNameMap()[value],
+                    quality: options.quality,
+                    targetKib: options.targetKib,
+                    resize: options.resize,
+                  ));
+                },
               ),
             ),
-            const SizedBox(height: 10),
-            if (result != null) _Summary(batch: batch),
-            const SizedBox(height: 16),
-            if (batch.busy || batch.packing)
-              FButton(
-                onPress: batch.packing ? null : controller.cancel,
-                prefix: const FCircularProgress(size: .sm),
-                child: ButtonLabel(
-                  batch.packing ? t.compress.busy : '${t.images.cancel}  ·  $ready / ${batch.files.length}',
+            const SizedBox(height: 22),
+            if (!target) ...[
+              if (png)
+                Text(t.compress.lossless)
+              else
+                ValueSlider(
+                  label: t.images.quality,
+                  value: options.quality,
+                  onChanged: (value) => change(quality: value),
                 ),
-              )
-            else if (pending && batch.valid)
-              FButton(onPress: controller.resume, child: ButtonLabel(t.compress.resume))
-            else
-              FButton(
-                onPress: ready == 0 || !batch.valid ? null : controller.save,
-                prefix: const Icon(FLucideIcons.download),
-                child: ButtonLabel(ready > 1 ? t.images.archive : t.images.save),
+            ],
+            const SizedBox(height: 12),
+            FCheckbox(
+              label: Text(t.compress.target),
+              value: target,
+              onChange: (value) => change(useTarget: value),
+            ),
+            if (target) ...[
+              const SizedBox(height: 10),
+              FTextField(
+                hint: t.compress.target,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
+                suffixBuilder: (context, styles, child) => Padding(
+                  padding: const .only(right: 12),
+                  child: Text(
+                    t.images.small(value: '').trim(),
+                    style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground),
+                  ),
+                ),
+                control: .managed(
+                  initial: TextEditingValue(text: '${options.targetKib}'),
+                  onChange: (value) => change(size: int.tryParse(value.text) ?? 0),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FCheckbox(
+                label: Text(t.compress.resize),
+                value: options.resize,
+                onChange: (value) => change(resize: value),
+              ),
+            ],
+            for (final hint in hints)
+              Padding(
+                padding: const .only(top: 10),
+                child: Text(
+                  hint,
+                  style: theme.typography.body.sm.copyWith(
+                    color: hint == t.compress.missed ? theme.colors.foreground : theme.colors.mutedForeground,
+                  ),
+                ),
               ),
           ],
         ),
       ),
+      actions: [
+        const SizedBox(height: 10),
+        if (result != null) _Summary(batch: batch),
+        const SizedBox(height: 16),
+        if (batch.busy || batch.packing)
+          FButton(
+            onPress: batch.packing ? null : controller.cancel,
+            prefix: const FCircularProgress(size: .sm),
+            child: ButtonLabel(
+              batch.packing ? t.compress.busy : '${t.images.cancel}  ·  $ready / ${batch.files.length}',
+            ),
+          )
+        else if (pending && batch.valid)
+          FButton(onPress: controller.resume, child: ButtonLabel(t.compress.resume))
+        else
+          FButton(
+            onPress: ready == 0 || !batch.valid ? null : controller.save,
+            prefix: const Icon(FLucideIcons.download),
+            child: ButtonLabel(ready > 1 ? t.images.archive : t.images.save),
+          ),
+      ],
     );
   }
 }
 
 /// Actual file sizes and delta, including negative savings on format changes.
 class _Summary extends StatelessWidget {
+  /// Revision whose selected result is measured.
   final Batch batch;
+
+  /// Creates the summary of a completed file.
   const _Summary({required this.batch});
 
   @override

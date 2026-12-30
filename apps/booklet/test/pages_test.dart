@@ -9,13 +9,10 @@ void main() {
   checkPages(
     renderPages: renderPages,
     languages: [for (final AppLocale locale in AppLocale.values) locale.languageTag],
-    namespace: 'booklet',
+    tool: 'booklet',
     preset: 'paper',
     presets: {'a3-to-a4': 'a3', 'a4-to-a5': 'a4', 'a5-to-a6': 'a5', 'letter-to-half-letter': 'letter'},
     selectLabel: (tag) => AppLocaleUtils.parse(tag).translations.site.labels['select']!,
-    images: false,
-    pdf: true,
-    raw: false,
   );
   final Map<String, String> pages = renderPages(
     editorOrigin: 'https://editor.example',

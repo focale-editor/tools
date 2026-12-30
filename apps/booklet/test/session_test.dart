@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focale_booklet/application/session.dart';
 import 'package:focale_booklet/domain/booklet.dart';
+import 'package:focale_tools/files.dart';
 
 /// Simulates an eight-page document with a delayable export.
 final class _Host implements Host {
@@ -76,7 +77,7 @@ void main() {
   });
 
   test('invalid size is rejected before the first byte is read', () async {
-    await controller.add([(name: 'large.pdf', size: maxBytes + 1, read: () => fail('must not read'))]);
+    await controller.add([SourceFile(name: 'large.pdf', size: maxBytes + 1, read: () => fail('must not read'))]);
     expect(container.read(sourceProvider)!.failed, isTrue);
     expect(host.opened, 0);
     controller.close();
@@ -84,9 +85,9 @@ void main() {
   });
   test('closing or replacing a pending selection discards stale results', () async {
     final Completer<Uint8List> reader = Completer();
-    final Future<void> pending = controller.add([(name: 'first.pdf', size: 10, read: () => reader.future)]);
+    final Future<void> pending = controller.add([SourceFile(name: 'first.pdf', size: 10, read: () => reader.future)]);
     controller.close();
-    await controller.add([(name: 'last.pdf', size: 2, read: () async => Uint8List(2))]);
+    await controller.add([SourceFile(name: 'last.pdf', size: 2, read: () async => Uint8List(2))]);
     reader.complete(Uint8List(10));
     await pending;
     expect(container.read(sourceProvider)!.name, 'last.pdf');
@@ -94,7 +95,7 @@ void main() {
     expect(host.visible, isTrue);
   });
   test('proof resets sheet navigation, manual rotation only affects manual jobs', () async {
-    await controller.add([(name: 'note.PDF', size: 2, read: () async => Uint8List(2))]);
+    await controller.add([SourceFile(name: 'note.PDF', size: 2, read: () async => Uint8List(2))]);
     final SettingsController prefs = container.read(settingsProvider.notifier);
     final ExportController export = container.read(exportProvider.notifier);
     final Layout paper = container.read(settingsProvider).layout;
@@ -116,14 +117,14 @@ void main() {
     ]);
   });
   test('duplicate clicks and stale download failures do not affect a replacement', () async {
-    await controller.add([(name: 'old.pdf', size: 2, read: () async => Uint8List(2))]);
+    await controller.add([SourceFile(name: 'old.pdf', size: 2, read: () async => Uint8List(2))]);
     final ExportController export = container.read(exportProvider.notifier);
     host.wait = Completer();
     final Future<void> job = export.download(.duplex);
     await export.download(.duplex);
     expect(host.downloads, hasLength(1));
     controller.close();
-    await controller.add([(name: 'replacement.pdf', size: 2, read: () async => Uint8List(2))]);
+    await controller.add([SourceFile(name: 'replacement.pdf', size: 2, read: () async => Uint8List(2))]);
     host.wait!.completeError(StateError('Closed'));
     await job;
     expect(container.read(exportProvider).hasError, isFalse);
@@ -131,10 +132,13 @@ void main() {
   });
 
   test('a failed addition leaves the previous book intact and discards new worker entries', () async {
-    final Picked pdf = (name: 'original.pdf', size: 4, read: () async => Uint8List(4));
+    final SourceFile pdf = SourceFile(name: 'original.pdf', size: 4, read: () async => Uint8List(4));
     await controller.add([pdf]);
     controller.edit(0, '1-2, +2, 8');
-    await controller.add([pdf, (name: 'invalid.pdf', size: 1, read: () async => throw const FormatException())]);
+    await controller.add([
+      pdf,
+      SourceFile(name: 'invalid.pdf', size: 1, read: () async => throw const FormatException()),
+    ]);
     final Source source = container.read(sourceProvider)!;
     expect(source.failed, isTrue);
     expect(source.pages, [1, 2, null, null, 8]);
@@ -146,7 +150,7 @@ void main() {
   });
 
   test('a failed preview or thumbnail is reported without rendering again', () async {
-    await controller.add([(name: 'odd.pdf', size: 2, read: () async => Uint8List(2))]);
+    await controller.add([SourceFile(name: 'odd.pdf', size: 2, read: () async => Uint8List(2))]);
     container.listen(previewProvider, (_, _) {});
     container.listen(thumbnailsProvider((1, 0)), (_, _) {});
     // Beyond the preview delay and the first automatic retry.
@@ -157,10 +161,10 @@ void main() {
   });
 
   test('losing the worker asks for the files again and ignores pending additions', () async {
-    final Picked pdf = (name: 'original.pdf', size: 4, read: () async => Uint8List(4));
+    final SourceFile pdf = SourceFile(name: 'original.pdf', size: 4, read: () async => Uint8List(4));
     await controller.add([pdf]);
     final Completer<Uint8List> reader = Completer();
-    final Future<void> pending = controller.add([(name: 'next.pdf', size: 4, read: () => reader.future)]);
+    final Future<void> pending = controller.add([SourceFile(name: 'next.pdf', size: 4, read: () => reader.future)]);
     controller.lose();
     reader.complete(Uint8List(4));
     await pending;
@@ -173,7 +177,7 @@ void main() {
   });
 
   test('moving and removing duplicated PDF names retains the selected pages by identity', () async {
-    final Picked pdf = (name: 'same.pdf', size: 4, read: () async => Uint8List(4));
+    final SourceFile pdf = SourceFile(name: 'same.pdf', size: 4, read: () async => Uint8List(4));
     await controller.add([pdf, pdf]);
     final SettingsController prefs = container.read(settingsProvider.notifier);
     expect(container.read(settingsProvider).view, ViewMode.pages);
@@ -205,7 +209,7 @@ void main() {
     );
     addTearDown(local.dispose);
     final SourceController files = local.read(sourceProvider.notifier);
-    final Picked pdf = (name: 'private.pdf', size: 4, read: () async => Uint8List(4));
+    final SourceFile pdf = SourceFile(name: 'private.pdf', size: 4, read: () async => Uint8List(4));
     await files.add([pdf]);
     final SettingsController prefs = local.read(settingsProvider.notifier);
     files.edit(0, '1-6, +2');
@@ -233,7 +237,7 @@ void main() {
   });
 
   test('only offer balancing when the signature sizes can actually change', () async {
-    final Picked pdf = (name: 'eight.pdf', size: 4, read: () async => Uint8List(4));
+    final SourceFile pdf = SourceFile(name: 'eight.pdf', size: 4, read: () async => Uint8List(4));
     await controller.add([pdf, pdf]);
     final SettingsController prefs = container.read(settingsProvider.notifier);
     prefs.update(layout: const Layout(signature: 2));

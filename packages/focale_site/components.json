@@ -1,0 +1,5 @@
+{
+  "booklet": ["pdf", "pdfCore"],
+  "compress": ["images"],
+  "convert": ["images", "pdf", "raw"]
+}

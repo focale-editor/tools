@@ -58,9 +58,7 @@ final class BrowserHost implements Host {
   /// Attaches once when Flutter starts.
   void listen(SourceController controller) {
     _controller = controller;
-    listenForFiles(
-      (files) => controller.add([for (final file in files) (name: file.name, size: file.size, read: file.read)]),
-    );
+    listenForFiles(controller.add);
   }
 
   @override

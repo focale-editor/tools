@@ -27,6 +27,9 @@
   8-bit pixels. JPEG places transparent areas on white.
 - **Process a batch.** Select up to 20 files, step through them with the arrows
   and save individual pictures or download the successful results as a ZIP.
+- **Use your language.** English, French, German, Spanish, Italian, Japanese,
+  Polish, Brazilian Portuguese, Russian, and Simplified and Traditional Chinese
+  are available.
 
 ## What to expect
 
@@ -37,7 +40,7 @@ larger file. The size shown is the actual download size of the picture.
 Only still images are supported. Each input can contain up to 24 million pixels
 and weigh up to 64 MiB. The combined outputs can weigh up to 96 MiB. Browser
 memory limits can be lower. Keep the originals for editing and archiving.
-Re-encoded pictures use 8 bits per channel and omit colour profiles and
+Re-encoded pictures use 8 bits per channel and omit color profiles and
 metadata. Files kept unchanged retain all their original information.
 
 ## Privacy

@@ -7,7 +7,7 @@
     "error": "Could not start. Reload the page to try again.",
     "javascript": "Enable JavaScript to compress images locally.",
     "popular": "Compress by format",
-    "details": "Still images up to 24 megapixels. Re-encoded files use 8 bits per channel and omit metadata and colour profiles.",
+    "details": "Still images up to 24 megapixels. Re-encoded files use 8 bits per channel and omit metadata and color profiles.",
     "back": "Back to Compress",
     "png": "Lossless pixel compression at the original dimensions. A well-optimized file may already be smaller.",
     "lossy": "Adjust the quality or set a maximum file size. Dimensions change only with your permission."

@@ -13,9 +13,9 @@ import 'package:focale_convert/conversion/portable.dart';
 import 'package:focale_convert/conversion/projects.dart';
 import 'package:focale_convert/conversion/raster.dart';
 import 'package:focale_convert/conversion/thumbnail.dart';
-import 'package:focale_convert/data/codec_worker.dart';
 import 'package:focale_convert/data/document_rendering.dart';
 import 'package:focale_convert/data/editor_handoff.dart';
+import 'package:focale_raster/worker.dart';
 import 'package:focale_tools/browser.dart';
 import 'package:imcodec_native/imcodec_native.dart' show Image, ImageFormat, NativeImageFormat, inspectImage;
 import 'package:web/web.dart' as web;
@@ -234,29 +234,13 @@ final class BrowserHost implements ConversionHost, PreviewHost {
 
   /// Bounds both the lifetime and memory retained by a portable codec job.
   Future<Product> _work(List<Object> request, [Completer<Never>? cancellation]) async {
-    final web.Worker worker = web.Worker('convert_worker.js'.toJS);
-    final Completer<Product> result = Completer();
-    try {
-      worker.onmessage = ((web.MessageEvent event) {
-        if (result.isCompleted) return;
-        if (event.data == null) {
-          result.completeError(request.first == 'trace' ? Problem.trace : Problem.unsupported);
-          return;
-        }
-        final List<JSAny?> values = (event.data as JSArray).toDart;
-        result.complete((
-          bytes: (values[0] as JSUint8Array).toDart,
-          width: (values[1] as JSNumber).toDartInt,
-          height: (values[2] as JSNumber).toDartInt,
-        ));
-      }).toJS;
-      worker.onerror = ((web.Event event) {
-        if (!result.isCompleted) result.completeError(Problem.unsupported);
-      }).toJS;
-      worker.postMessage(request.jsify());
-      return await Future.any([result.future, ?cancellation?.future]).timeout(const Duration(minutes: 1));
-    } finally {
-      worker.terminate();
-    }
+    final JSAny? reply = await runWorker('convert_worker.js', request, cancellation: cancellation?.future);
+    if (reply == null) throw request.first == 'trace' ? Problem.trace : Problem.unsupported;
+    final List<JSAny?> values = (reply as JSArray).toDart;
+    return (
+      bytes: (values[0] as JSUint8Array).toDart,
+      width: (values[1] as JSNumber).toDartInt,
+      height: (values[2] as JSNumber).toDartInt,
+    );
   }
 }

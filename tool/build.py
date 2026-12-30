@@ -13,7 +13,8 @@ from urllib.parse import unquote, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "packages/focale_site"
-TOOLS = ("booklet", "compress", "convert")
+COMPONENTS = json.loads((SITE / "components.json").read_text())
+TOOLS = tuple(COMPONENTS)
 CONFIG = ROOT / ".dart_tool/package_config.json"
 
 
@@ -106,6 +107,7 @@ def pdf_assets(out):
     viewer.mkdir()
     for module in ("pdf.min.mjs", "pdf.worker.min.mjs"):
         shutil.copyfile(source / "build" / module, viewer / module)
+    shutil.copyfile(SITE / "pdfjs/render.mjs", viewer / "render.mjs")
     with (out / "notices/pdfjs.txt").open("w", encoding="utf-8") as stream:
         stream.write((source / "LICENSE").read_text())
         for folder in ("cmaps", "iccs", "standard_fonts", "wasm"):
@@ -152,13 +154,13 @@ def build(tool, args):
     shutil.copyfile(ROOT / "LICENSE", target / "gpl-3.txt")
     shutil.copyfile(ROOT / "packages/focale_tools/LICENSE", target / "shared.txt")
     shutil.copyfile(out / "assets/NOTICES", target / "flutter.txt")
-    if tool in ("convert", "compress"):
+    if "images" in COMPONENTS[tool]:
         codec_notices(out)
-    if tool in ("booklet", "convert"):
+    if "pdf" in COMPONENTS[tool]:
         pdf_assets(out)
     if tool == "booklet":
         run("dart", "--disable-dart-dev", "tool/example.dart", cwd=app)
-    if tool == "convert":
+    if "raw" in COMPONENTS[tool]:
         licenses = installed_package("rawkit") / "third_party/libraw"
         with (target / "libraw.txt").open("w", encoding="utf-8") as stream:
             for path in sorted(licenses.iterdir()):
