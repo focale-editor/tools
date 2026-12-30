@@ -13,6 +13,9 @@
   "resume": "Reanudar",
   "compare": "Comparar original y resultado",
   "invalid": "Indique un tamaño positivo.",
+  "palette": "Paleta PNG",
+  "colors": "{count} colores",
+  "paletteHint": "Reducir la paleta puede alterar algunos tonos.",
   "lossless": "Compresión sin pérdida",
   "total": "Total",
   "busy": "Comprimiendo…"

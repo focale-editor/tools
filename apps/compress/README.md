@@ -23,8 +23,12 @@
   under the limit. If the file is still too large, a warning appears. Allow
   smaller dimensions to try again at lower resolutions.
 - **Keep the format or choose a new one.** JPEG, PNG, WebP and AVIF are supported
-  for both input and output. PNG uses lossless compression of the decoded
-  8-bit pixels. JPEG places transparent areas on white.
+  for both input and output. JPEG places transparent areas on white.
+- **Reduce the PNG palette.** PNG preserves the decoded 8-bit pixels by default.
+  Choose a limit from 2 to 256 colors for a smaller indexed PNG. Similar shades
+  and levels of transparency may merge. Check the preview, especially on
+  gradients. With a target size, Compress tries smaller palettes before
+  reducing dimensions.
 - **Process a batch.** Select up to 20 files, step through them with the arrows
   and save individual pictures or download the successful results as a ZIP.
 - **Use your language.** English, French, German, Spanish, Italian, Japanese,

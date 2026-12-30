@@ -9,7 +9,7 @@
     "popular": "Nach Format komprimieren",
     "details": "Standbilder bis 24 Megapixel. Neu kodierte Dateien verwenden 8 Bit pro Kanal und enthalten keine Metadaten oder Farbprofile.",
     "back": "Zurück zu Compress",
-    "png": "Verlustfreie Pixelkompression bei gleicher Auflösung. Bereits optimierte Dateien können kleiner sein.",
+    "png": "Bei gleicher Auflösung ist die Kompression standardmäßig verlustfrei. Für kleinere Dateien können Sie die PNG-Palette auf 2 bis 256 Farben begrenzen und die Farbtöne vergleichen.",
     "lossy": "Passen Sie die Qualität an oder legen Sie eine maximale Dateigröße fest. Die Auflösung ändert sich nur mit Ihrer Zustimmung."
   },
   "guides(map)": {

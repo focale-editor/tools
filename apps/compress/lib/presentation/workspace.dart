@@ -138,7 +138,10 @@ class _Settings extends ConsumerWidget {
     final Result? result = batch.active.result;
     final bool png =
         options.format == StillFormat.png ||
-        options.format == null && batch.files.every((file) => file.result?.format == StillFormat.png);
+        options.format == null && batch.files.any((file) => file.input == StillFormat.png);
+    final bool otherFormats =
+        !png ||
+        options.format == null && batch.files.any((file) => file.input != null && file.input != StillFormat.png);
     final int ready = batch.ready.length;
     final bool pending = batch.files.any((entry) => entry.problem == null && entry.result == null);
     final bool missed =
@@ -150,10 +153,11 @@ class _Settings extends ConsumerWidget {
       if (result?.metadata == true) t.images.metadata,
       if (result?.highDepth == true) t.images.depth,
     ];
-    void change({int? quality, bool? useTarget, int? size, bool? resize}) {
+    void change({int? quality, int? pngColors, bool? useTarget, int? size, bool? resize}) {
       controller.configure((
         format: options.format,
         quality: quality ?? options.quality,
+        pngColors: pngColors == 0 ? null : pngColors ?? options.pngColors,
         targetKib: (useTarget ?? target) ? size ?? options.targetKib ?? 200 : null,
         resize: resize ?? options.resize,
       ));
@@ -174,22 +178,37 @@ class _Settings extends ConsumerWidget {
                   controller.configure((
                     format: StillFormat.values.asNameMap()[value],
                     quality: options.quality,
+                    pngColors: options.pngColors,
                     targetKib: options.targetKib,
                     resize: options.resize,
                   ));
                 },
               ),
             ),
-            const SizedBox(height: 22),
-            if (!target) ...[
-              if (png)
-                Text(t.compress.lossless)
-              else
-                ValueSlider(
-                  label: t.images.quality,
-                  value: options.quality,
-                  onChanged: (value) => change(quality: value),
+            if (png) ...[
+              const SizedBox(height: 12),
+              FSelect<int>(
+                // Refresh the displayed limit even if the numeric setting stayed the same.
+                key: ValueKey(target),
+                label: Text(t.compress.palette),
+                description: options.pngColors == null ? null : Text(t.compress.paletteHint),
+                items: {
+                  t.compress.lossless: 0,
+                  for (final size in paletteSizes) t.compress.colors(count: target ? '≤ $size' : size): size,
+                },
+                control: .lifted(
+                  value: options.pngColors ?? 0,
+                  onChange: (value) => change(pngColors: value),
                 ),
+              ),
+            ],
+            if (otherFormats && !target) ...[
+              const SizedBox(height: 22),
+              ValueSlider(
+                label: t.images.quality,
+                value: options.quality,
+                onChanged: (value) => change(quality: value),
+              ),
             ],
             const SizedBox(height: 12),
             FCheckbox(
@@ -279,6 +298,7 @@ class _Summary extends StatelessWidget {
     final List<String> detail = [
       _label(result.format),
       '${output.width} × ${output.height}',
+      if (output.colors case final int colors when colors > 1) t.compress.colors(count: colors),
       if (batch.options.targetKib != null && output.quality != null) '${t.images.quality} ${output.quality} %',
     ];
     final int total = batch.ready.fold(0, (sum, item) => sum + item.result!.output.bytes.length);

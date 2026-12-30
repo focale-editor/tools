@@ -9,7 +9,7 @@
     "popular": "Compress by format",
     "details": "Still images up to 24 megapixels. Re-encoded files use 8 bits per channel and omit metadata and color profiles.",
     "back": "Back to Compress",
-    "png": "Lossless pixel compression at the original dimensions. A well-optimized file may already be smaller.",
+    "png": "Compression is lossless by default at the original dimensions. For a smaller file, limit the PNG palette to between 2 and 256 colors and compare the shades.",
     "lossy": "Adjust the quality or set a maximum file size. Dimensions change only with your permission."
   },
   "guides(map)": {

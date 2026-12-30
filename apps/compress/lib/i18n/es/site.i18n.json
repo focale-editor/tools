@@ -9,7 +9,7 @@
     "popular": "Comprimir por formato",
     "details": "Imágenes fijas de hasta 24 megapíxeles. Los archivos recodificados usan 8 bits por canal, sin metadatos ni perfiles de color.",
     "back": "Volver a Compress",
-    "png": "Compresión de píxeles sin pérdida con las mismas dimensiones. Una imagen ya optimizada puede ocupar menos.",
+    "png": "La compresión es sin pérdida por defecto si se mantienen las dimensiones. Para reducir aún más el archivo, limite la paleta del PNG a entre 2 y 256 colores y compare los tonos.",
     "lossy": "Ajuste la calidad o indique un tamaño máximo. Las dimensiones solo cambian con su permiso."
   },
   "guides(map)": {

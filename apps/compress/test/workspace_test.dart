@@ -46,8 +46,8 @@ class _Host implements Host {
     check();
     if (file.name == 'bad') throw Problem.unsupported;
     return (
-      output: (bytes: await file.read(), width: 300, height: 180, quality: options.quality),
-      format: options.format ?? .jpg,
+      output: (bytes: await file.read(), width: 300, height: 180, quality: options.quality, colors: null),
+      format: options.format ?? (file.name.endsWith('.png') ? .png : .jpg),
       original: false,
       metadata: true,
       highDepth: false,
@@ -74,7 +74,7 @@ void main() {
     controller.add([source()]);
     await tester.pump(Duration.zero);
     for (final value in [36, 40, 52]) {
-      controller.configure((quality: value, format: null, targetKib: null, resize: false));
+      controller.configure((quality: value, format: null, pngColors: null, targetKib: null, resize: false));
     }
     await controller.save();
     expect(host.downloads, isEmpty);
@@ -158,6 +158,24 @@ void main() {
       await tester.tap(find.text(t.images.archive));
       await tester.pumpAndSettle();
       expect(host.downloads, ['Focale Compress.zip']);
+      expect(find.text(t.compress.palette), findsNothing);
+
+      controller.add([source('logo.png')]);
+      await tester.pumpAndSettle();
+      expect(find.text(t.compress.palette), findsOneWidget);
+      controller.configure((quality: 82, format: null, pngColors: 32, targetKib: null, resize: false));
+      await tester.pump();
+      // Controls must remain present while the old results are invalidated.
+      expect(find.text(t.compress.palette), findsOneWidget);
+      expect(find.text(t.images.quality), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text(t.compress.paletteHint), findsOneWidget);
+      expect(find.text(t.compress.colors(count: 32)), findsOneWidget);
+      controller.configure((quality: 82, format: null, pngColors: 32, targetKib: 10, resize: false));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text(t.compress.colors(count: '≤ 32')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

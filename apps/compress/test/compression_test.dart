@@ -4,11 +4,16 @@ import 'package:focale_compress/domain/compression.dart';
 import 'package:test/test.dart';
 
 /// Deterministic output sizes for the search boundary tests.
-Candidate _image(int count, {int? quality, double scale = 1}) =>
-    (bytes: Uint8List(count), width: (100 * scale).round(), height: (100 * scale).round(), quality: quality);
+Candidate _image(int count, {int? quality, double scale = 1}) => (
+  bytes: Uint8List(count),
+  width: (100 * scale).round(),
+  height: (100 * scale).round(),
+  quality: quality,
+  colors: null,
+);
 
 void main() {
-  const Options target = (format: null, quality: 82, targetKib: 2, resize: false);
+  const Options target = (format: null, quality: 82, pngColors: null, targetKib: 2, resize: false);
 
   test('quality search retains the best measured result below the limit', () async {
     int calls = 0;
@@ -38,7 +43,7 @@ void main() {
   test('PNG tries one compression level per permitted resolution', () async {
     final List<double> scales = [];
     final Candidate best = await optimize(
-      options: (format: null, quality: 82, targetKib: 2, resize: true),
+      options: (format: null, quality: 82, pngColors: null, targetKib: 2, resize: true),
       png: true,
       encode: (q, scale) async {
         scales.add(scale);
@@ -85,7 +90,7 @@ void main() {
       input: .png,
       width: 12,
       height: 8,
-      options: (format: .jpg, quality: 80, targetKib: null, resize: false),
+      options: (format: .jpg, quality: 80, pngColors: null, targetKib: null, resize: false),
       transparent: true,
       encode: (q, scale) async => _image(900, quality: q),
     );
@@ -97,7 +102,7 @@ void main() {
   test('a missing or zero target is not a request for maximum compression', () async {
     await expectLater(
       optimize(
-        options: (format: null, quality: 80, targetKib: 0, resize: true),
+        options: (format: null, quality: 80, pngColors: null, targetKib: 0, resize: true),
         png: false,
         encode: (q, scale) async => _image(0),
       ),

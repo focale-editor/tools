@@ -6,14 +6,17 @@ import 'package:focale_raster/codec.dart';
 /// Formats whose still encoders are available in Compress.
 const List<StillFormat> formats = [StillFormat.jpg, StillFormat.png, StillFormat.webp, StillFormat.avif];
 
+/// Available upper bounds for indexed PNG. Null keeps the lossless encoder.
+const List<int> paletteSizes = [256, 128, 64, 32, 16, 8, 4, 2];
+
 /// Immutable settings for every member of a batch. Null format keeps each source format.
-typedef Options = ({StillFormat? format, int quality, int? targetKib, bool resize});
+typedef Options = ({StillFormat? format, int quality, int? pngColors, int? targetKib, bool resize});
 
 /// Start conservatively without changing dimensions or formats.
-const Options defaults = (format: null, quality: 82, targetKib: null, resize: false);
+const Options defaults = (format: null, quality: 82, pngColors: null, targetKib: null, resize: false);
 
 /// Actual bytes and dimensions of a candidate, including its lossy setting when applicable.
-typedef Candidate = ({Uint8List bytes, int width, int height, int? quality});
+typedef Candidate = ({Uint8List bytes, int width, int height, int? quality, int? colors});
 
 /// Data for download, comparison and contextual notices.
 typedef Result = ({
@@ -100,7 +103,7 @@ Future<Result> compress({
       : await optimize(options: options, png: format == StillFormat.png, encode: encode);
   final bool keep = trial == null || same && trial.bytes.length >= bytes.length;
   return (
-    output: keep ? (bytes: bytes, width: width, height: height, quality: null) : trial,
+    output: keep ? (bytes: bytes, width: width, height: height, quality: null, colors: null) : trial,
     format: format,
     original: keep,
     transparent: !keep && transparent && format == StillFormat.jpg,

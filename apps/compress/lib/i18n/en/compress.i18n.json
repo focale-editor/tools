@@ -13,6 +13,9 @@
   "resume": "Resume",
   "compare": "Compare original and result",
   "invalid": "Enter a positive size.",
+  "palette": "PNG palette",
+  "colors": "{count} colors",
+  "paletteHint": "Reducing the palette can change some shades.",
   "lossless": "Lossless compression",
   "total": "Total",
   "busy": "Compressing…"

@@ -9,7 +9,7 @@
     "popular": "Compression par format",
     "details": "Images fixes de 24 mégapixels maximum. Les fichiers réencodés utilisent 8 bits par canal et ne contiennent ni métadonnées ni profil colorimétrique.",
     "back": "Retour à Compress",
-    "png": "Compression sans perte des pixels à dimensions identiques. Une image déjà optimisée peut être plus légère.",
+    "png": "La compression est sans perte par défaut à dimensions identiques. Pour alléger davantage le PNG, choisissez une palette de 2 à 256 couleurs et comparez les nuances.",
     "lossy": "Ajustez la qualité ou indiquez un poids maximal. Les dimensions changent uniquement avec votre accord."
   },
   "guides(map)": {

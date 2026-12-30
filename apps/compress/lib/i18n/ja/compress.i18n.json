@@ -13,6 +13,9 @@
   "resume": "再開",
   "compare": "圧縮前後を比較",
   "invalid": "正の値を入力してください。",
+  "palette": "PNG のパレット",
+  "colors": "{count} 色",
+  "paletteHint": "色数を減らすと色合いが変わることがあります。",
   "lossless": "可逆圧縮",
   "total": "合計",
   "busy": "圧縮中…"

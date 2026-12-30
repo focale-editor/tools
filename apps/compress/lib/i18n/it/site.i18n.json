@@ -9,7 +9,7 @@
     "popular": "Compressione per formato",
     "details": "Immagini statiche fino a 24 megapixel. I file ricodificati usano 8 bit per canale, senza metadati o profili colore.",
     "back": "Torna a Compress",
-    "png": "Compressione dei pixel senza perdita a parità di dimensioni. Un file già ottimizzato può pesare meno.",
+    "png": "A parità di dimensioni, la compressione predefinita è senza perdita. Per file più leggeri, limiti la tavolozza del PNG a un numero di colori compreso tra 2 e 256 e confronti le sfumature.",
     "lossy": "È possibile impostare la qualità o il peso massimo. Le dimensioni cambiano solo con il consenso dell’utente."
   },
   "guides(map)": {

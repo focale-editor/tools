@@ -13,6 +13,9 @@
   "resume": "Reprendre",
   "compare": "Comparer l’original et le résultat",
   "invalid": "Saisissez un poids positif.",
+  "palette": "Palette PNG",
+  "colors": "{count} couleurs",
+  "paletteHint": "La réduction de palette peut modifier les nuances.",
   "lossless": "Compression sans perte",
   "total": "Total",
   "busy": "Compression…"

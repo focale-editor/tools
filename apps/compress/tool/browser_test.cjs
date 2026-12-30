@@ -77,11 +77,29 @@ async function check(browser) {
     viewport: { width: 1366, height: 1010 },
   });
   page.setDefaultTimeout(15000);
-  async function select(format) {
-    await press(
-      page.getByRole("textbox", { name: "Format de sortie", exact: true }),
-    );
-    const choice = page.getByRole("radio", { name: format, exact: true });
+  async function select(value, label = "Format de sortie") {
+    const field = page.getByRole("textbox", { name: label, exact: true });
+    await press(field);
+    const choice = page.getByRole("radio", { name: value, exact: true });
+    if (value === "Compression sans perte") {
+      // Flutter exposes offscreen choices in the scrollable palette popup.
+      const current = await page
+        .getByRole("radio", { checked: true })
+        .boundingBox();
+      await page.mouse.move(
+        current.x + current.width / 2,
+        current.y + current.height / 2,
+      );
+      await page.mouse.wheel(0, -400);
+      const bounds = await field.boundingBox();
+      await page.waitForFunction(
+        ({ option, bottom }) => {
+          const rect = option.getBoundingClientRect();
+          return rect.top + rect.height / 2 > bottom;
+        },
+        { option: await choice.elementHandle(), bottom: bounds.y + bounds.height },
+      );
+    }
     await press(choice);
     await choice.waitFor({ state: "hidden" });
     await button("Télécharger").waitFor();
@@ -180,7 +198,24 @@ async function check(browser) {
         assert.equal(data.toString("ascii", 4, 8), "ftyp");
         avif = data;
       }
-      if (format === "PNG") assert.equal(data.toString("ascii", 1, 4), "PNG");
+      if (format === "PNG") {
+        assert.equal(data.toString("ascii", 1, 4), "PNG");
+        assert.notEqual(data[25], 3);
+        await select("16 couleurs", "Palette PNG");
+        const indexed = await save("Télécharger", "Alpes.png");
+        assert.equal(indexed[25], 3);
+        assert.equal(indexed[24], 4);
+        assert.equal(indexed.toString("ascii", 37, 41), "PLTE");
+        assert.equal(indexed.readUInt32BE(33), 16 * 3);
+        assert.ok(indexed.length < data.length);
+        assert.deepEqual(await dimensions(indexed), [1200, 800]);
+        await page.locator("flutter-view [role=img]").nth(1).waitFor();
+        await screenshot("palette");
+        await select("Compression sans perte", "Palette PNG");
+        const restored = await save("Télécharger", "Alpes.png");
+        assert.equal(restored[25], data[25]);
+        assert.ok(restored.equals(data));
+      }
       await page.locator("flutter-view [role=img]").nth(1).waitFor();
       assert.deepEqual(await dimensions(data), [1200, 800]);
       await screenshot(format);
@@ -225,7 +260,7 @@ async function check(browser) {
     assert.equal(await button("Télécharger").isDisabled(), true);
     assert.deepEqual(errors, []);
     console.log(
-      "Verified local compression, target size, four formats, downloads, ZIP and invalid input.",
+      "Verified local compression, target size, four formats, indexed PNG, downloads, ZIP and invalid input.",
     );
   } catch (error) {
     console.error(errors, await page.locator("body").ariaSnapshot());

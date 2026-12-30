@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:animcodec/animcodec.dart' as anim;
+import 'package:focale_compress/data/indexed_png.dart';
 import 'package:focale_compress/domain/compression.dart';
 import 'package:focale_raster/codec.dart';
 import 'package:focale_raster/limits.dart';
@@ -50,6 +51,7 @@ Future<Result> processImage(
   Uint8List bytes,
   Options options, {
   required void Function() check,
+  required Future<PalettePng> Function(img.Image image, int maximum, int? targetBytes) palette,
   required Future<img.Image> Function(img.Image source, int width, int height) resize,
 }) async {
   final StillFormat input = identify(bytes);
@@ -92,13 +94,20 @@ Future<Result> processImage(
         currentScale = scale;
         check();
       }
-      final Uint8List encoded = await encodeStill(current, format: format, quality: quality, pngLevel: 9);
+      final int? maximum = options.pngColors;
+      final int? target = options.targetKib;
+      final PalettePng? indexed = format == StillFormat.png && maximum != null
+          ? await palette(current, maximum, target == null ? null : target * 1024)
+          : null;
+      final Uint8List encoded =
+          indexed?.bytes ?? await encodeStill(current, format: format, quality: quality, pngLevel: 9);
       check();
       return (
         bytes: encoded,
         width: current.width,
         height: current.height,
         quality: format == StillFormat.png ? null : quality,
+        colors: indexed?.colors,
       );
     },
   );

@@ -9,7 +9,7 @@
     "popular": "Kompresja według formatu",
     "details": "Obrazy statyczne do 24 megapikseli. Ponownie kodowane pliki mają 8 bitów na kanał i nie zawierają metadanych ani profili kolorów.",
     "back": "Wróć do Compress",
-    "png": "Bezstratna kompresja pikseli przy zachowaniu wymiarów. Zoptymalizowany plik może być mniejszy.",
+    "png": "Przy oryginalnych wymiarach kompresja jest domyślnie bezstratna. Aby jeszcze bardziej zmniejszyć plik PNG, ogranicz paletę do wybranej liczby kolorów od 2 do 256 i porównaj odcienie.",
     "lossy": "Ustaw jakość lub maksymalny rozmiar pliku. Wymiary zmieniają się tylko za Twoją zgodą."
   },
   "guides(map)": {

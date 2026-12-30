@@ -13,6 +13,9 @@
   "resume": "Riprendi",
   "compare": "Confronta originale e risultato",
   "invalid": "Inserire un valore positivo.",
+  "palette": "Tavolozza PNG",
+  "colors": "{count} colori",
+  "paletteHint": "Ridurre la tavolozza può alterare alcune sfumature.",
   "lossless": "Compressione senza perdita",
   "total": "Totale",
   "busy": "Compressione…"

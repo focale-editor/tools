@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focale_compress/domain/compression.dart';
+import 'package:focale_raster/codec.dart';
 import 'package:focale_raster/limits.dart';
 import 'package:focale_tools/files.dart';
 
@@ -34,8 +35,8 @@ final hostProvider = Provider<Host>((ref) => throw StateError('Missing browser h
 /// Single user selection and its current results.
 final batchProvider = NotifierProvider<BatchController, Batch>(BatchController.new);
 
-/// Each file can succeed or fail independently.
-typedef Entry = ({SourceFile source, Result? result, Problem? problem});
+/// Keep the detected input format while a new preview is pending.
+typedef Entry = ({SourceFile source, StillFormat? input, Result? result, Problem? problem});
 
 /// Immutable view of a batch, with one active comparison at a time.
 class Batch {
@@ -104,7 +105,7 @@ final class BatchController extends Notifier<Batch> {
     final List<Entry> next = [
       ...state.files,
       for (final file in files.take(available))
-        (source: file, result: null, problem: file.size > maxInputBytes ? Problem.limit : null),
+        (source: file, input: null, result: null, problem: file.size > maxInputBytes ? Problem.limit : null),
     ];
     ref.read(hostProvider).display(true);
     _schedule(next, state.selected, state.options, warning: files.length > available ? Problem.limit : null);
@@ -140,7 +141,12 @@ final class BatchController extends Notifier<Batch> {
     _schedule(
       [
         for (final file in state.files)
-          (source: file.source, result: null, problem: file.problem == Problem.limit ? Problem.limit : null),
+          (
+            source: file.source,
+            input: file.input,
+            result: null,
+            problem: file.problem == Problem.limit ? Problem.limit : null,
+          ),
       ],
       state.selected,
       options,
@@ -210,7 +216,12 @@ final class BatchController extends Notifier<Batch> {
       if (id != _revision) return;
       _running = false;
       final List<Entry> files = [...state.files];
-      files[i] = (source: file.source, result: result, problem: problem);
+      files[i] = (
+        source: file.source,
+        input: options.format == null ? result?.format ?? file.input : file.input,
+        result: result,
+        problem: problem,
+      );
       state = Batch(files: files, selected: state.selected, options: options, busy: true, warning: state.warning);
     }
     state = Batch(files: state.files, selected: state.selected, options: options, warning: state.warning);

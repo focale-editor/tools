@@ -13,6 +13,9 @@
   "resume": "繼續",
   "compare": "比較原圖和結果",
   "invalid": "請輸入正數。",
+  "palette": "PNG 調色盤",
+  "colors": "{count} 色",
+  "paletteHint": "減少顏色數量可能會改變部分色調。",
   "lossless": "無損壓縮",
   "total": "合計",
   "busy": "壓縮中…"

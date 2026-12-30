@@ -9,7 +9,7 @@
     "popular": "Comprimir por formato",
     "details": "Imagens estáticas de até 24 megapixels. Arquivos recodificados usam 8 bits por canal, sem metadados ou perfis de cores.",
     "back": "Voltar ao Compress",
-    "png": "Compressão de pixels sem perdas nas dimensões originais. Uma imagem já otimizada pode ser menor.",
+    "png": "Por padrão, a compressão é sem perdas nas dimensões originais. Para reduzir ainda mais o arquivo, limite a paleta do PNG a um valor entre 2 e 256 cores e compare os tons.",
     "lossy": "Ajuste a qualidade ou defina um tamanho máximo. As dimensões só mudam com sua permissão."
   },
   "guides(map)": {
