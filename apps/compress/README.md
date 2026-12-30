@@ -11,7 +11,7 @@
   <a href="../../CONTRIBUTING.md">Contributing</a>
 </p>
 
-![Comparing an original mountain landscape with its compressed image in Focale Compress.](../../.github/assets/compress.png)
+![Comparing an original mountain landscape with its compressed image in Focale Compress.](../../.github/assets/compress.webp)
 
 ## What you can do
 
