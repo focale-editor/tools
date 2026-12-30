@@ -100,8 +100,7 @@ in another tab, when you choose to edit it there.
 ## Run locally
 
 You need Flutter 3.50 or later, Python 3.11 or later, Node.js 22.13 or later
-with npm, and Git read access to
-the private Focale Compose repository while this integration is experimental.
+with npm, and Git.
 
 ```sh
 git clone https://github.com/focale-editor/convert.git

@@ -17,7 +17,7 @@ dependencies:
   compose:
     git:
       url: https://github.com/focale-editor/compose.git
-      ref: d185d74c2819b3bbe0e74bcab6ff64e483c5d312
+      ref: 0.1.0
   flutter_riverpod: ^3.5.0
   forui: ^0.28.1
   imcodec: ^0.5.11

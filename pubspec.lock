@@ -133,11 +133,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: d185d74c2819b3bbe0e74bcab6ff64e483c5d312
-      resolved-ref: d185d74c2819b3bbe0e74bcab6ff64e483c5d312
+      ref: "0.1.0"
+      resolved-ref: aca78b80a921f854cb5a1791abdbf1a5aff62d99
       url: "https://github.com/focale-editor/compose.git"
     source: git
-    version: "0.1.0-dev"
+    version: "0.1.0"
   convert:
     dependency: transitive
     description:
